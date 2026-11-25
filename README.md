@@ -111,6 +111,7 @@ Open <http://127.0.0.1:8000/> and log in as **demo** / **demo-password**.
 ## Tests
 
 ```sh
+pip install -e ".[dev]" -e example/   # the tests (extra "test") and flake8/isort
 pytest swl example/swl_tasks
 ```
 

@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e . -e example/
+      - run: pip install -e ".[test]" -e example/
       - run: python -m pytest swl example/swl_tasks site/news_test.py
 
   javascript:
@@ -42,9 +42,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # setuptools_scm needs the tags
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -e ".[dev]"
       - run: flake8 swl example
       - run: isort --check-only --diff swl example

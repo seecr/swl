@@ -33,7 +33,8 @@ stored in `./swl-tasks-data` (change it with `--data-dir`; `--port` and `--host`
 switches in the top bar change the framework, the layout (SWL's sidebar, topbar or retro) and light/dark colours
 while you use it.
 
-Run the tests with `pytest example/swl_tasks`.
+Run the tests with `pytest example/swl_tasks` (they need `pip install -e ".[test]"` in the
+SWL checkout).
 
 ## The files
 

@@ -32,17 +32,28 @@ classifiers = [
 dependencies = [
     "argon2-cffi >= 25.1.0, < 26",
     "babel >= 2.17.0, < 3",
-    "httpx2 >= 2.16.0, < 3",
-    "pytest >= 9.2.0, < 10",
-    "pytest-asyncio >= 1.4.1, < 2",
-    "pytest-xdist >= 3.8.0, < 4",
     "seecr-stdlib >= 0.6.5, < 1",
-    "seecr-testtools >= 0.4.3, < 1",
-    "setuptools-scm >= 10.3.4, < 11",
     "starlette[full] >= 1.10.0, < 2",
     "uvicorn[standard] >= 0.54.0, < 1",
 ]
 dynamic = ["version"]
+
+[project.optional-dependencies]
+# for tests, SWL's own and an application's (swl.test_utils): pip install "swl[test]"
+test = [
+    "httpx2 >= 2.16.2, < 3",
+    "pytest >= 9.2.0, < 10",
+    "pytest-asyncio >= 1.5.0, < 2",
+    "pytest-xdist >= 3.8.0, < 4",
+    "seecr-testtools >= 0.4.3, < 1",
+]
+# for working on SWL: the tests and the linters (CI, .githooks/pre-push):
+# pip install -e ".[dev]"
+dev = [
+    "flake8 >= 7.5.0, < 8",
+    "isort >= 9.0.2, < 10",
+    "swl[test]",
+]
 
 [project.urls]
 Homepage = "https://swl.seecr.nl/"

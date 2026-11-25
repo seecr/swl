@@ -4,6 +4,11 @@
 
 ### Changed
 
+- pytest, pytest-asyncio, pytest-xdist, seecr-testtools and httpx2 are no longer installed
+  with SWL: they are the extra `test`, for tests that use `swl.test_utils`. An application
+  puts `swl[test]` in its test dependencies. `setuptools-scm` is only needed to build SWL.
+  For working on SWL: `pip install -e ".[dev]"` (tests, flake8 and isort);
+  `requirements-dev.txt` is gone.
 - Actions only answer `POST` (was `GET` and `POST`): a `GET` can come from a link or an image
   on another site, with the session cookie. An application that calls an action with `GET`
   (`hx-get`, a plain link) gets `405 Method Not Allowed`; use `hx-post`.

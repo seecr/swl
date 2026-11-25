@@ -928,7 +928,9 @@ request: `format_date(d, "medium")`, `format_time`, `format_datetime(dt, tzinfo=
 
 ## Testing
 
-Post to actions with Starlette's `TestClient`; `swl.test_utils` checks SWL responses:
+Post to actions with Starlette's `TestClient`; `swl.test_utils` checks SWL responses. The
+test tools (pytest and Starlette's test client) are the extra `test`: put `swl[test]` in your
+application's test dependencies (`pip install "swl[test]"`).
 
 ```python
 from swl.test_utils import assert_fail, assert_success
