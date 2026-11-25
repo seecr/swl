@@ -13,9 +13,10 @@
 
 __all__ = ["SessionSecretKey"]
 
-import os
 import secrets
 import string
+
+from swl.utils import write_private
 
 ALPHABET = string.ascii_letters + string.digits
 
@@ -29,6 +30,4 @@ class SessionSecretKey:
             self.key = path.read_text().strip()
         else:
             self.key = "".join(secrets.choice(ALPHABET) for _ in range(64))
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "w") as f:
-                f.write(self.key)
+            write_private(path, self.key, exclusive=True)

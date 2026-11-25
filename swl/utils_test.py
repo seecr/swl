@@ -2,7 +2,9 @@ import sys
 import types
 from contextlib import contextmanager
 
-from .utils import Views
+import pytest
+
+from .utils import Views, write_private
 
 
 @contextmanager
@@ -34,3 +36,19 @@ def test_Views(tmp_path):
         assert isinstance(views.a_view, types.ModuleType)
         assert isinstance(views.b_view, types.ModuleType)
         assert len(views.modules) == 2
+
+
+def test_write_private(tmp_path):
+    path = tmp_path / "secret"
+    write_private(path, "one")
+    assert path.read_text() == "one"
+    assert path.stat().st_mode & 0o777 == 0o600
+
+    path.chmod(0o644)
+    write_private(path, "two")
+    assert path.read_text() == "two"
+    assert path.stat().st_mode & 0o777 == 0o600
+
+    with pytest.raises(FileExistsError):
+        write_private(path, "three", exclusive=True)
+    assert path.read_text() == "two"

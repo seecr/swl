@@ -12,7 +12,6 @@
 ## end license ##
 
 import json
-import os
 import secrets
 import warnings
 from pathlib import Path
@@ -22,6 +21,7 @@ import argon2.profiles
 from starlette.authentication import BaseUser
 
 from .passwd import ADMIN_USERNAME, Passwd, sanitized, valid_username_re
+from .utils import write_private
 
 __all__ = [
     "ADMIN_USERNAME",
@@ -67,7 +67,7 @@ class Userbase:
             if file_path is None:
                 print(f"Admin password: {admin_password}", flush=True)
             else:
-                _write_private(
+                write_private(
                     file_path, f"Admin user created; initial password: {admin_password}"
                 )
             return admin_password
@@ -177,14 +177,6 @@ class Userbase:
             path,
             _hasher=argon2.PasswordHasher.from_parameters(argon2.profiles.CHEAPEST),
         )
-
-
-def _write_private(path, text):
-    """Write text to path, readable by its owner only (also when it already existed)."""
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    os.fchmod(fd, 0o600)
-    with os.fdopen(fd, "w") as f:
-        f.write(text)
 
 
 class UserbaseUser(BaseUser):
