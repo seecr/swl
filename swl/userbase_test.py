@@ -58,6 +58,19 @@ def test_admin_created_with_file(tmp_path):
     file_contents = file_path.read_text()
     assert file_contents.startswith("Admin user created; initial password: ")
     assert len(file_contents) == len("Admin user created; initial password: ") + 16
+    assert file_path.stat().st_mode & 0o777 == 0o600
+
+
+def test_admin_file_made_private(tmp_path):
+    # a file that already exists (readable by all) is made private before it is written
+    file_path = tmp_path / "admin_bootstrap"
+    file_path.write_text("old")
+    file_path.chmod(0o644)
+
+    Userbase.for_testing(tmp_path / "users").ensure_admin(file_path)
+
+    assert file_path.stat().st_mode & 0o777 == 0o600
+    assert file_path.read_text().startswith("Admin user created; initial password: ")
 
 
 def test_bad_usernames(tmp_userbase):
@@ -211,3 +224,13 @@ def test_convert(tmp_path):
         "some_data": 42,
     }
     assert not users_path.joinpath("admin.json").exists()
+
+
+def test_ensure_admin_only_when_empty(tmp_userbase):
+    # users, but no administrator: not ensure_admin's business, it leaves them alone
+    tmp_userbase.create(username="admin", password="old_password", admin=False)
+
+    assert tmp_userbase.ensure_admin() is None
+
+    assert tmp_userbase.get("admin").admin is False
+    assert tmp_userbase.valid_password("admin", "old_password")

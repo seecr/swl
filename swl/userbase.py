@@ -12,7 +12,7 @@
 ## end license ##
 
 import json
-import re
+import os
 import secrets
 import warnings
 from pathlib import Path
@@ -21,18 +21,15 @@ import argon2
 import argon2.profiles
 from starlette.authentication import BaseUser
 
-from .passwd import Passwd
+from .passwd import ADMIN_USERNAME, Passwd, sanitized, valid_username_re
 
-ADMIN_USERNAME = "admin"
-
-valid_username_re = re.compile(r"^[a-z0-9_-]+$")
-
-
-def sanitized(username):
-    result = username.lower().strip()
-    if not valid_username_re.match(result):
-        raise ValueError(f"Invalid username: {username!r}")
-    return result
+__all__ = [
+    "ADMIN_USERNAME",
+    "Userbase",
+    "UserbaseUser",
+    "sanitized",
+    "valid_username_re",
+]
 
 
 class Userbase:
@@ -59,18 +56,19 @@ class Userbase:
         self._passwd = Passwd(self._path / "passwd", _hasher=_hasher)
 
     def ensure_admin(self, file_path=None):
-        admin_users = [user for user in self.all_users() if user["admin"]]
-        if not admin_users:
+        """A first user, so one can log in on a new installation: with an empty
+        userbase, an administrator "admin" with a random password (printed, or written to
+        file_path, readable by its owner only), which is returned. With users already
+        there it does nothing (None)."""
+        if not self.all_users():
             admin_password = secrets.token_urlsafe(12)
-            self.create(
-                username=ADMIN_USERNAME, password=admin_password, admin=True, force=True
-            )
+            self.create(username=ADMIN_USERNAME, password=admin_password, admin=True)
 
             if file_path is None:
                 print(f"Admin password: {admin_password}", flush=True)
             else:
-                file_path.write_text(
-                    f"Admin user created; initial password: {admin_password}"
+                _write_private(
+                    file_path, f"Admin user created; initial password: {admin_password}"
                 )
             return admin_password
 
@@ -179,6 +177,14 @@ class Userbase:
             path,
             _hasher=argon2.PasswordHasher.from_parameters(argon2.profiles.CHEAPEST),
         )
+
+
+def _write_private(path, text):
+    """Write text to path, readable by its owner only (also when it already existed)."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
 
 
 class UserbaseUser(BaseUser):
