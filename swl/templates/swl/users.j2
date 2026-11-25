@@ -28,13 +28,13 @@
             <div class="swl-field">
                 <label for="swl-new-username">{{ _("Username") }}</label>
                 <input type="text" class="{{ SWL.ui.input }}" id="swl-new-username" name="username"
-                       autocomplete="off" required minlength="3" pattern="[^ ]+" title="{{ _('At least 3 characters, no spaces') }}"
-                       data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" data-protonpass-ignore>
+                       autocomplete="off" required minlength="3" pattern="[A-Za-z0-9_\-]+" title="{{ _('At least 3 characters: letters, digits, - and _') }}"
+                       {{ SWL.password_managers_ignore }}>
             </div>
             <div class="swl-field">
                 <label for="swl-new-user-password">{{ _("Password") }}</label>
                 <input type="password" class="{{ SWL.ui.input }}" id="swl-new-user-password" name="password"
-                       autocomplete="new-password" required>
+                       autocomplete="new-password" minlength="8" required>
             </div>
             <label class="swl-check swl-fit" for="swl-new-user-admin">
                 <input class="swl-switch" type="checkbox" role="switch" id="swl-new-user-admin" name="admin">

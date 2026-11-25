@@ -20,6 +20,8 @@ from swl.test_utils import (
 )
 from swl.views import account
 
+INVALID_USERNAME = "Username invalid; at least 3 characters: letters, digits, - and _"
+
 
 async def test_user_create(environment):
     client, swl, userbase = environment
@@ -50,13 +52,26 @@ async def test_user_create(environment):
         swl.register("user_create"),
         data={"username": "Bo", "password": "secret123"},
     )
-    assert_fail(response, "Username invalid; longer than 3 character and no spaces")
+    assert_fail(response, INVALID_USERNAME)
 
     response = client.post(
         swl.register("user_create"),
         data={"username": "Jane Doe", "password": "secret123"},
     )
-    assert_fail(response, "Username invalid; longer than 3 character and no spaces")
+    assert_fail(response, INVALID_USERNAME)
+
+    # characters a username cannot have: a message, not an error 500
+    response = client.post(
+        swl.register("user_create"),
+        data={"username": "Bob!x", "password": "secret123"},
+    )
+    assert_fail(response, INVALID_USERNAME)
+
+    response = client.post(
+        swl.register("user_create"),
+        data={"username": "Jane", "password": "short"},
+    )
+    assert_fail(response, "A password should be at least 8 characters long")
 
     assert not userbase.exists(username="Jane")
     response = client.post(
@@ -122,6 +137,12 @@ async def test_user_delete(environment):
     response = client.post(swl.register("user_delete"), data={"username": "admin"})
     assert_fail(response, "Deleting own user not allowed")
 
+    # an administrator: not deleted, and not a silent success either
+    userbase.create("boss", "secret123", admin=True)
+    response = client.post(swl.register("user_delete"), data={"username": "boss"})
+    assert_fail(response, "Switch administrator off before deleting this user")
+    assert userbase.exists(username="boss")
+
 
 async def test_user_make_admin(environment):
     client, swl, userbase = environment
@@ -159,6 +180,15 @@ async def test_user_make_admin_not_on_self(environment):
     response = client.post(swl.register("user_set_admin"), data={"username": "Bob"})
     assert_fail(response)
     assert (userbase.get("Bob")).admin is True
+
+
+async def test_user_set_admin_unknown_user(environment):
+    client, swl, userbase = environment
+
+    response = client.post(swl.register("user_set_admin"), data={"username": "nobody"})
+    assert_fail(response, "No such user")
+    response = client.post(swl.register("user_set_admin"), data={})
+    assert_fail(response, "No such user")
 
 
 async def test_change_password(environment):
@@ -215,6 +245,35 @@ async def test_change_password_other_only_for_admin(environment):
     )
 
 
+async def test_admin_changes_password_of_other_user(environment):
+    client, swl, userbase = environment
+    userbase.create("bob", "secret123")
+
+    # an administrator confirms with their own password, not with bob's
+    data = {
+        "username": "bob",
+        "new_password": "new_secret123",
+        "new_password_repeat": "new_secret123",
+    }
+    response = client.post(
+        swl.register("change_password"),
+        data=data | {"current_password": "secret123"},
+    )
+    assert_fail(response, "Password incorrect")
+    response = client.post(
+        swl.register("change_password"),
+        data=data | {"current_password": "admin_password"},
+    )
+    assert_success(response)
+    assert userbase.valid_password("bob", "new_secret123")
+
+    response = client.post(
+        swl.register("change_password"),
+        data=data | {"username": "nobody", "current_password": "admin_password"},
+    )
+    assert_fail(response, "No such user")
+
+
 async def test_login_next(environment):
     client, swl, userbase = environment
 
@@ -232,6 +291,31 @@ async def test_login_next(environment):
     )
     assert_success(response)
     assert response.headers["HX-Redirect"] == "/admin"
+
+    # never to another site
+    for next_url in [
+        "https://evil.example/",
+        "//evil.example/",
+        "/\\evil.example/",
+        "javascript:alert(1)",
+        "admin",
+    ]:
+        logout_user(client)
+        response = client.post(
+            "/login", data={"username": "bob", "password": "secret123", "next": next_url}
+        )
+        assert_success(response)
+        assert response.headers["HX-Redirect"] == "/", next_url
+
+
+def test_local_url():
+    assert account.local_url("/orders?id=1#top") == "/orders?id=1#top"
+    assert account.local_url("/") == "/"
+    assert account.local_url("//evil.example") == "/"
+    assert account.local_url("/\\evil.example") == "/"
+    assert account.local_url("/x\nLocation: y") == "/"
+    assert account.local_url(None) == "/"
+    assert account.local_url("https://evil.example", default="/home") == "/home"
 
 
 def _rows(html):

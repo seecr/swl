@@ -16,8 +16,25 @@ import logging
 from starlette.responses import RedirectResponse
 
 from swl.i18n import _
+from swl.userbase import valid_username_re
 
 logger = logging.getLogger(__name__)
+
+MIN_PASSWORD_LENGTH = 8
+
+
+def local_url(url, default="/"):
+    """url when it is a path on this site ("/orders?id=1"), otherwise default: a login
+    must not send anyone to another site ("https://...", "//host", "/\\host")."""
+    if (
+        not isinstance(url, str)
+        or not url.startswith("/")
+        or url.startswith("//")
+        or "\\" in url
+        or any(ord(ch) < 32 for ch in url)
+    ):
+        return default
+    return url
 
 
 async def show_account(request, swl, **kwargs):
@@ -38,13 +55,19 @@ async def change_password(request, swl, userbase, **kwargs):
                 _("Unauthorized; only admin-users can change other users passwords")
             )
 
-        if not userbase.valid_password(username=username, password=current_password):
+        # the password of whoever is logged in: an admin confirms with their own
+        if not userbase.valid_password(
+            username=request.user.username, password=current_password
+        ):
             return swl.fail().message(_("Password incorrect"))
+
+        if not userbase.exists(username):
+            return swl.fail().message(_("No such user"))
 
         if new_password != new_password_repeat:
             return swl.fail().message(_("Passwords do not match"))
 
-        if len(new_password) < 8:
+        if len(new_password) < MIN_PASSWORD_LENGTH:
             return swl.fail().message(
                 _("New password should be at least 8 characters long")
             )
@@ -81,14 +104,22 @@ async def user_create(request, userbase, swl, **kwargs):
         password = form.get("password", "")
         admin = form.get("admin", None) is not None
 
-        if len(username) < 3 or " " in username:
-            return swl.fail().message(
-                _("Username invalid; longer than 3 character and no spaces")
-            )
-
         if not request.user.is_authenticated or not request.user.admin:
             return swl.fail().message(
                 _("Unauthorized; only admin-users can create users")
+            )
+
+        if len(username) < 3 or not valid_username_re.match(username.lower()):
+            return swl.fail().message(
+                _(
+                    "Username invalid; at least 3 characters: letters, digits,"
+                    " - and _"
+                )
+            )
+
+        if len(password) < MIN_PASSWORD_LENGTH:
+            return swl.fail().message(
+                _("A password should be at least 8 characters long")
             )
 
         if userbase.exists(username):
@@ -117,14 +148,13 @@ async def user_delete(request, swl, userbase, **kwargs):
         if request.user.username == user.username:
             return swl.fail().message(_("Deleting own user not allowed"))
 
-        rehydrate_needed = userbase.delete(username=username)
+        if user.admin:
+            return swl.fail().message(
+                _("Switch administrator off before deleting this user")
+            )
 
-        response = swl.success()
-        return (
-            response.rehydrate("placeholder-users_list")
-            if rehydrate_needed
-            else response
-        )
+        userbase.delete(username=username)
+        return swl.success().rehydrate("placeholder-users_list")
 
 
 async def user_set_admin(request, swl, userbase, **kwargs):
@@ -137,7 +167,9 @@ async def user_set_admin(request, swl, userbase, **kwargs):
         username = form.get("username", "").strip()
         admin = form.get("admin") is not None
 
-        user = userbase.get(username=username)
+        user = userbase.get(username=username) if username else None
+        if user is None:
+            return swl.fail().message(_("No such user"))
         if request.user.username == user.username:
             return swl.fail().message(_("Cannot change admin status of own user"))
 
@@ -152,7 +184,7 @@ async def login(request, swl, userbase, **kwargs):
         username = form.get("username")
         password = form.get("password")
 
-        next_url = form.get("next", "/")
+        next_url = local_url(form.get("next"))
 
         if (
             username is not None

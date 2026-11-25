@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: swl VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-23 14:27+0000\n"
+"POT-Creation-Date: 2026-11-25 13:44+0000\n"
 "PO-Revision-Date: 2026-11-01 18:16+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -242,8 +242,8 @@ msgid "Username"
 msgstr "Gebruikersnaam"
 
 #: swl/templates/swl/users.j2:31
-msgid "At least 3 characters, no spaces"
-msgstr "Minstens 3 tekens, geen spaties"
+msgid "At least 3 characters: letters, digits, - and _"
+msgstr "Minstens 3 tekens: letters, cijfers, - en _"
 
 #: swl/templates/swl/users.j2:35
 msgid "Password"
@@ -281,7 +281,7 @@ msgstr "Beheerder: %(username)s"
 msgid "You cannot delete yourself"
 msgstr "U kunt uzelf niet verwijderen"
 
-#: swl/templates/swl/users_list.j2:45
+#: swl/templates/swl/users_list.j2:45 swl/views/account.py:153
 msgid "Switch administrator off before deleting this user"
 msgstr "Zet beheerder uit voordat u deze gebruiker verwijdert"
 
@@ -295,64 +295,68 @@ msgstr "%(username)s verwijderen"
 msgid "Delete user '%(username)s'?"
 msgstr "Gebruiker '%(username)s' verwijderen?"
 
-#: swl/views/account.py:38
+#: swl/views/account.py:55
 msgid "Unauthorized; only admin-users can change other users passwords"
 msgstr "Geen toegang; alleen beheerders kunnen wachtwoorden van anderen wijzigen"
 
-#: swl/views/account.py:42
+#: swl/views/account.py:62
 msgid "Password incorrect"
 msgstr "Wachtwoord onjuist"
 
-#: swl/views/account.py:45
+#: swl/views/account.py:65 swl/views/account.py:145 swl/views/account.py:172
+msgid "No such user"
+msgstr "Deze gebruiker bestaat niet"
+
+#: swl/views/account.py:68
 msgid "Passwords do not match"
 msgstr "De wachtwoorden zijn niet gelijk"
 
-#: swl/views/account.py:49
+#: swl/views/account.py:72
 msgid "New password should be at least 8 characters long"
 msgstr "Het nieuwe wachtwoord moet minstens 8 tekens hebben"
 
-#: swl/views/account.py:53
+#: swl/views/account.py:76
 msgid "Password changed"
 msgstr "Wachtwoord gewijzigd"
 
-#: swl/views/account.py:86
-msgid "Username invalid; longer than 3 character and no spaces"
-msgstr "Ongeldige gebruikersnaam; minstens 3 tekens en geen spaties"
-
-#: swl/views/account.py:91
+#: swl/views/account.py:109
 msgid "Unauthorized; only admin-users can create users"
 msgstr "Geen toegang; alleen beheerders kunnen gebruikers aanmaken"
 
-#: swl/views/account.py:95
+#: swl/views/account.py:115
+msgid "Username invalid; at least 3 characters: letters, digits, - and _"
+msgstr "Ongeldige gebruikersnaam; minstens 3 tekens: letters, cijfers, - en _"
+
+#: swl/views/account.py:122
+msgid "A password should be at least 8 characters long"
+msgstr "Een wachtwoord moet minstens 8 tekens hebben"
+
+#: swl/views/account.py:126
 msgid "Username already in use"
 msgstr "Gebruikersnaam is al in gebruik"
 
-#: swl/views/account.py:103
+#: swl/views/account.py:134
 #, python-format
 msgid "User '%(username)s' added"
 msgstr "Gebruiker '%(username)s' toegevoegd"
 
-#: swl/views/account.py:109
+#: swl/views/account.py:140
 msgid "Unauthorized; only admin-users can delete users"
 msgstr "Geen toegang; alleen beheerders kunnen gebruikers verwijderen"
 
-#: swl/views/account.py:114
-msgid "No such user"
-msgstr "Deze gebruiker bestaat niet"
-
-#: swl/views/account.py:118
+#: swl/views/account.py:149
 msgid "Deleting own user not allowed"
 msgstr "U kunt uw eigen gebruiker niet verwijderen"
 
-#: swl/views/account.py:133
+#: swl/views/account.py:163
 msgid "Unauthorized; only admin-users can set admin on users"
 msgstr "Geen toegang; alleen beheerders kunnen beheerdersrechten geven"
 
-#: swl/views/account.py:142
+#: swl/views/account.py:174
 msgid "Cannot change admin status of own user"
 msgstr "U kunt uw eigen beheerdersrechten niet wijzigen"
 
-#: swl/views/account.py:165
+#: swl/views/account.py:197
 msgid "Invalid login credentials"
 msgstr "Onjuiste gebruikersnaam of wachtwoord"
 

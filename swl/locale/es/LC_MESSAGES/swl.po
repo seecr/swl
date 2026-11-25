@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: swl VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-23 14:27+0000\n"
+"POT-Creation-Date: 2026-11-25 13:44+0000\n"
 "PO-Revision-Date: 2026-11-01 18:22+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -242,8 +242,8 @@ msgid "Username"
 msgstr "Nombre de usuario"
 
 #: swl/templates/swl/users.j2:31
-msgid "At least 3 characters, no spaces"
-msgstr "Al menos 3 caracteres, sin espacios"
+msgid "At least 3 characters: letters, digits, - and _"
+msgstr "Al menos 3 caracteres: letras, cifras, - y _"
 
 #: swl/templates/swl/users.j2:35
 msgid "Password"
@@ -281,7 +281,7 @@ msgstr "Administrador: %(username)s"
 msgid "You cannot delete yourself"
 msgstr "No puede eliminarse a sí mismo"
 
-#: swl/templates/swl/users_list.j2:45
+#: swl/templates/swl/users_list.j2:45 swl/views/account.py:153
 msgid "Switch administrator off before deleting this user"
 msgstr "Desactive administrador antes de eliminar a este usuario"
 
@@ -295,68 +295,72 @@ msgstr "Eliminar %(username)s"
 msgid "Delete user '%(username)s'?"
 msgstr "¿Eliminar al usuario '%(username)s'?"
 
-#: swl/views/account.py:38
+#: swl/views/account.py:55
 msgid "Unauthorized; only admin-users can change other users passwords"
 msgstr ""
 "No autorizado; solo los administradores pueden cambiar la contraseña de "
 "otros usuarios"
 
-#: swl/views/account.py:42
+#: swl/views/account.py:62
 msgid "Password incorrect"
 msgstr "Contraseña incorrecta"
 
-#: swl/views/account.py:45
+#: swl/views/account.py:65 swl/views/account.py:145 swl/views/account.py:172
+msgid "No such user"
+msgstr "Este usuario no existe"
+
+#: swl/views/account.py:68
 msgid "Passwords do not match"
 msgstr "Las contraseñas no coinciden"
 
-#: swl/views/account.py:49
+#: swl/views/account.py:72
 msgid "New password should be at least 8 characters long"
 msgstr "La contraseña nueva debe tener al menos 8 caracteres"
 
-#: swl/views/account.py:53
+#: swl/views/account.py:76
 msgid "Password changed"
 msgstr "Contraseña cambiada"
 
-#: swl/views/account.py:86
-msgid "Username invalid; longer than 3 character and no spaces"
-msgstr "Nombre de usuario no válido; al menos 3 caracteres y sin espacios"
-
-#: swl/views/account.py:91
+#: swl/views/account.py:109
 msgid "Unauthorized; only admin-users can create users"
 msgstr "No autorizado; solo los administradores pueden crear usuarios"
 
-#: swl/views/account.py:95
+#: swl/views/account.py:115
+msgid "Username invalid; at least 3 characters: letters, digits, - and _"
+msgstr "Nombre de usuario no válido; al menos 3 caracteres: letras, cifras, - y _"
+
+#: swl/views/account.py:122
+msgid "A password should be at least 8 characters long"
+msgstr "Una contraseña debe tener al menos 8 caracteres"
+
+#: swl/views/account.py:126
 msgid "Username already in use"
 msgstr "El nombre de usuario ya está en uso"
 
-#: swl/views/account.py:103
+#: swl/views/account.py:134
 #, python-format
 msgid "User '%(username)s' added"
 msgstr "Usuario '%(username)s' añadido"
 
-#: swl/views/account.py:109
+#: swl/views/account.py:140
 msgid "Unauthorized; only admin-users can delete users"
 msgstr "No autorizado; solo los administradores pueden eliminar usuarios"
 
-#: swl/views/account.py:114
-msgid "No such user"
-msgstr "Este usuario no existe"
-
-#: swl/views/account.py:118
+#: swl/views/account.py:149
 msgid "Deleting own user not allowed"
 msgstr "No puede eliminar su propio usuario"
 
-#: swl/views/account.py:133
+#: swl/views/account.py:163
 msgid "Unauthorized; only admin-users can set admin on users"
 msgstr ""
 "No autorizado; solo los administradores pueden conceder derechos de "
 "administrador"
 
-#: swl/views/account.py:142
+#: swl/views/account.py:174
 msgid "Cannot change admin status of own user"
 msgstr "No puede cambiar su propio estado de administrador"
 
-#: swl/views/account.py:165
+#: swl/views/account.py:197
 msgid "Invalid login credentials"
 msgstr "Nombre de usuario o contraseña incorrectos"
 
