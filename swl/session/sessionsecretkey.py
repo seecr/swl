@@ -13,16 +13,22 @@
 
 __all__ = ["SessionSecretKey"]
 
-import random
+import os
+import secrets
 import string
+
+ALPHABET = string.ascii_letters + string.digits
 
 
 class SessionSecretKey:
+    """The key that signs the session cookies: read from path, or made (64 random letters
+    and digits, from `secrets`) and written there, readable by the owner only."""
+
     def __init__(self, path):
         if path.exists():
             self.key = path.read_text().strip()
         else:
-            self.key = "".join(
-                random.choice(string.ascii_letters + string.digits) for _ in range(64)
-            )
-            path.write_text(self.key)
+            self.key = "".join(secrets.choice(ALPHABET) for _ in range(64))
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(self.key)

@@ -21,3 +21,9 @@ def test_key(tmp_path):
 
     again = SessionSecretKey(path).key
     assert key == again
+
+
+def test_key_file_only_for_owner(tmp_path):
+    path = tmp_path / "session_secret_key.txt"
+    SessionSecretKey(path)
+    assert path.stat().st_mode & 0o777 == 0o600
