@@ -60,6 +60,12 @@ class Actions:
         logger.debug(f"   - {method.__name__} - {is_allowed.__doc__}")
 
         key = self._key(method.__name__)
+        if (existing := self._actions.get(key)) and existing["func"] is not method:
+            # the url is made from the name: two actions with one name would share it
+            raise ValueError(
+                f"Action {method.__name__!r} already registered "
+                f"(from {existing['func'].__module__}, now from {method.__module__})"
+            )
         self._actions[key] = dict(func=method, is_allowed=is_allowed)
 
     def register_kwarg(self, key, value):

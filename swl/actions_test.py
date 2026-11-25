@@ -243,3 +243,22 @@ async def test_wrap_authenticated(environment):
     response = client.get("/noauth")
     assert response.status_code == 200
     assert response.text == "Authenticated"
+
+
+def test_register_same_name_twice(write_module):
+    write_module("mod_a.py", "def save(x):\n return 1\n__actions__ = [save]")
+    write_module("mod_b.py", "def save(x):\n return 2\n__actions__ = [save]")
+    import mod_a
+    import mod_b
+
+    actions = Actions()
+    actions.register_module(mod_a)
+    actions.register_module(mod_a)  # the same function again is fine
+    with pytest.raises(ValueError, match="'save' already registered"):
+        actions.register_module(mod_b)
+
+
+async def test_actions_only_post(environment):
+    client, swl, userbase = environment
+    assert client.post(swl.register("show_account")).status_code == 200
+    assert client.get(swl.register("show_account")).status_code == 405

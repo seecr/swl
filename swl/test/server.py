@@ -93,7 +93,7 @@ def app():
         routes=[
             Route("/", homepage),
             Route(
-                "/action/{action:str}", endpoint=actions.handle, methods=["GET", "POST"]
+                "/action/{action:str}", endpoint=actions.handle, methods=["POST"]
             ),
             Mount("/test", app=StaticFiles(directory=test_dir), name="test"),
             Mount(

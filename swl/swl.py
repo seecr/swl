@@ -163,10 +163,12 @@ class SWL:
 
     @property
     def action_route(self):
+        """POST only: a GET can come from a link or an image on another site, and the
+        browser sends the session cookie along (SameSite=lax)."""
         return Route(
             self._actions.actions_path,
             endpoint=self._actions.handle,
-            methods=["GET", "POST"],
+            methods=["POST"],
         )
 
     def register_modules(self, *args):
