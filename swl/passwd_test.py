@@ -11,6 +11,7 @@
 #
 ## end license ##
 
+import dataclasses
 import json
 from pathlib import Path
 from uuid import UUID, uuid1
@@ -204,3 +205,70 @@ def test_no_cache(tmp_path):
     passwd.create_user(username="henry", password="williams")
     assert passwd.has_user(username="henry") is True
     assert passwd2.has_user(username="henry") is True
+
+
+class CountingHasher:
+    """A cheap hasher that counts the hashes and verifies."""
+
+    def __init__(self, hasher):
+        self._hasher = hasher
+        self.hashed = 0
+        self.verified = 0
+
+    def hash(self, password):
+        self.hashed += 1
+        return self._hasher.hash(password)
+
+    def verify(self, hash, password):
+        self.verified += 1
+        return self._hasher.verify(hash, password)
+
+    def __getattr__(self, name):
+        return getattr(self._hasher, name)
+
+
+def test_unknown_user_takes_a_verify_too(tmp_path):
+    hasher = CountingHasher(
+        argon2.PasswordHasher.from_parameters(argon2.profiles.CHEAPEST)
+    )
+    passwd = Passwd(tmp_path / "passwd", _hasher=hasher)
+    assert hasher.hashed == 1  # the stand-in for unknown users, made right away
+    passwd.create_user(username="john", password="smith")
+    assert hasher.hashed == 2
+
+    # also the first unknown user: one verify, no hash (as a wrong password)
+    with pytest.raises(ValueError, match="User or password invalid"):
+        passwd.valid_password(username="nobody", password="smith")
+    assert (hasher.hashed, hasher.verified) == (2, 1)
+    with pytest.raises(ValueError, match="User or password invalid"):
+        passwd.valid_password(username="john", password="wrong")
+    assert (hasher.hashed, hasher.verified) == (2, 2)
+
+
+def test_broken_hash_is_a_wrong_password(tmp_path):
+    path = tmp_path / "passwd"
+    path.write_text("john:1234:not-a-hash\n")
+    passwd = Passwd.for_testing(path)
+    with pytest.raises(ValueError, match="User or password invalid"):
+        passwd.valid_password(username="john", password="smith")
+
+
+def test_rehash_with_new_settings(tmp_path):
+    path = tmp_path / "passwd"
+    old = Passwd.for_testing(path)
+    old.create_user(username="john", password="smith")
+    old_hash = path.read_text().split(":", 2)[2]
+
+    stronger = argon2.PasswordHasher.from_parameters(
+        dataclasses.replace(argon2.profiles.CHEAPEST, time_cost=2)
+    )
+    new = Passwd(path, _hasher=stronger)
+    with pytest.raises(ValueError):
+        new.valid_password(username="john", password="wrong")
+    assert path.read_text().split(":", 2)[2] == old_hash  # not on a wrong password
+
+    new.valid_password(username="john", password="smith")
+    new_hash = path.read_text().split(":", 2)[2]
+    assert new_hash != old_hash and ",t=2," in new_hash
+    assert not stronger.check_needs_rehash(new_hash.strip())
+    assert new.valid_password(username="john", password="smith").username == "john"

@@ -14,6 +14,7 @@
 import functools
 import json
 import re
+import secrets
 import uuid
 from collections import namedtuple
 from pathlib import Path
@@ -58,6 +59,9 @@ _UserLine = namedtuple("UserLine", ["username", "id", "hash"])
 class Passwd:
     def __init__(self, path, _hasher=None):
         self._hasher = _hasher or argon2.PasswordHasher()
+        # checked for an unknown user, so that takes as long as a wrong password; made
+        # now, so also the first unknown user after a start takes no longer
+        self._dummy_hash = self._hasher.hash(secrets.token_urlsafe(32))
         self._path = Path(path)
         if self._path.is_dir():
             raise ValueError(f"Path {self._path} is a directory, expected a file")
@@ -101,14 +105,22 @@ class Passwd:
             self._remove(userline)
 
     def valid_password(self, username, password):
+        """The User when the password is right, otherwise ValueError. An unknown user
+        takes as long as a wrong password (a hash is checked anyway), so the time does
+        not tell which usernames exist. A hash made with other (older) settings of the
+        hasher is replaced by a new one."""
         username = sanitized(username)
         userline = self._find_userline(username)
+        stored = userline.hash if userline is not None else self._dummy_hash
         try:
-            if userline is not None and self._hasher.verify(userline.hash, password):
-                return User(username=userline.username, id=userline.id)
-        except argon2.exceptions.VerifyMismatchError:
-            pass
-        raise ValueError("User or password invalid")
+            self._hasher.verify(stored, password)
+        except (argon2.exceptions.VerificationError, argon2.exceptions.InvalidHashError):
+            raise ValueError("User or password invalid") from None
+        if userline is None:  # cannot happen: the dummy hash is of a random password
+            raise ValueError("User or password invalid")
+        if self._hasher.check_needs_rehash(userline.hash):
+            self._save(userline._replace(hash=self._hasher.hash(password)))
+        return User(username=userline.username, id=userline.id)
 
     @id_or_username
     def change_password(self, id_or_username, password):
