@@ -52,7 +52,15 @@ with it too.
 
 Login needs Starlette's `SessionMiddleware` and `AuthenticationMiddleware` with
 `swl.session.SessionAuthBackend(userbase)`; see `example/swl_tasks/app.py` for a complete setup
-with users, sessions and the websocket.
+with users, sessions and the websocket. It gives every logged-in user the scope
+`"authenticated"`, and an administrator also `"role:admin"`; a session of a user that no
+longer exists is not logged in. Make the session key with `swl.session.SessionSecretKey(path)`
+(random, kept in a file only its owner can read). After logging in, `next` (posted with the
+login form) is followed only when it is a path on the same site.
+
+Actions only answer `POST`: a `GET` can come from a link or an image on another site, and the
+browser sends the session cookie with it. Two actions cannot have the same function name
+(their url is made from it): registering the second one raises a `ValueError`.
 
 ### The `SWL` object
 
@@ -683,7 +691,8 @@ swl.set_menu(
   `"bi bi-people"`. The layouts' own icons (the menu button, "Manage", the user's menu, the
   start button) are SWL's named icons `menu`, `manage`, `user` and `start` ("Your own icons").
 - `scope="role:admin"` shows the item only when the request has that scope (as your
-  authentication backend sets them); `check=lambda request: request.user.admin` only when the
+  authentication backend sets them; SWL's `SessionAuthBackend` gives administrators
+  `"role:admin"`); `check=lambda request: request.user.admin` only when the
   check is true. A group without items is not shown.
 - Labels are translated with `_()` when the page is rendered; mark them with `N_`.
 

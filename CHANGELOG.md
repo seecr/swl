@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Actions only answer `POST` (was `GET` and `POST`): a `GET` can come from a link or an image
+  on another site, with the session cookie. An application that calls an action with `GET`
+  (`hx-get`, a plain link) gets `405 Method Not Allowed`; use `hx-post`.
+- Registering two actions with the same function name raises a `ValueError`; until now the
+  last one silently replaced the first (they share a url).
+- `SessionAuthBackend` gives administrators the scope `"role:admin"`, so
+  `MenuItem(..., scope="role:admin")` works with SWL's own users.
+- `change_password`: the current password is that of the user who is logged in, so an
+  administrator can change another user's password with their own.
+- Adding a user (`user_create`) needs a password of at least 8 characters, as changing one
+  does, and a username of letters, digits, `-` and `_` (the form says so too).
+
+### Fixed
+
+- `SessionSecretKey` made the key with `random` (not meant for secrets) and wrote it
+  readable by everyone; now `secrets`, and a file only its owner can read (`0600`). An
+  existing key file keeps working; `chmod 600` it.
+- Login followed any `next`, also to another site (an open redirect); now only a path on the
+  same site, otherwise `/`.
+- A session of a deleted user made `request.user` `None`, so a page that looked at it failed
+  (500); that session is now simply not logged in.
+- `Userbase.ensure_admin` failed when a user "admin" existed that was no administrator. It is
+  meant for a new, empty userbase, so one can log in: it now creates "admin" only when there
+  are no users at all, and otherwise does nothing.
+- The file `ensure_admin(file_path)` writes the first admin password to was readable by
+  everyone; now only by its owner (`0600`).
+- `user_set_admin` for a user that does not exist, and `user_create` with a username with
+  other characters, gave an error 500; now a message. Deleting an administrator says why it
+  is not done, instead of reporting success.
+
 ## 5.9.0 (2026-11-23)
 
 > Colours: `color_input` is a colour field that looks and works the same in every browser,
