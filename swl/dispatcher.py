@@ -23,6 +23,11 @@ belongs to the user that is logged in when it connects: `websocket.user.identity
 
 With `Dispatcher(authenticated=True)` only logged-in users can connect.
 
+A change goes to all pages at once; a page that does not take it within `send_timeout`
+seconds (a stalled connection) is closed, so it reconnects and reloads, and does not hold
+up the other pages or the action that signalled the change. When even the close does not
+get through, the page is closed the next time it sends something (its ping).
+
 Who is online: `connected_users()`. A subclass can react when a user's first page
 connects (`user_connected`) and when their last page closes (`user_disconnected`).
 websocket.js pings every 10 seconds; with `idle_timeout` (seconds) a page that has not
@@ -40,6 +45,7 @@ logger = logging.getLogger(__name__)
 
 POLICY_VIOLATION = 1008  # websocket close code: not allowed
 GOING_AWAY = 1001  # websocket close code: the server closes an idle connection
+SEND_TIMEOUT = 5  # seconds a page gets to take a change
 
 
 def user_identity(websocket):
@@ -53,10 +59,17 @@ def user_identity(websocket):
 
 
 class Dispatcher:
-    def __init__(self, authenticated=False, identify=user_identity, idle_timeout=None):
+    def __init__(
+        self,
+        authenticated=False,
+        identify=user_identity,
+        idle_timeout=None,
+        send_timeout=SEND_TIMEOUT,
+    ):
         self._authenticated = authenticated
         self._identify = identify
         self._idle_timeout = idle_timeout
+        self._send_timeout = send_timeout
         self._listeners = {}  # websocket -> identity of its user (or None)
 
     async def _pong(self, websocket):
@@ -82,6 +95,12 @@ class Dispatcher:
                 except asyncio.TimeoutError:
                     await self._close(websocket, GOING_AWAY)
                     break
+                if websocket not in self._listeners:
+                    # dropped by _send (a change it did not take in time), but the close
+                    # did not get through: it gets no changes any more, so close it now;
+                    # the page reconnects and reloads
+                    await self._close(websocket, GOING_AWAY)
+                    break
                 await self.handle(websocket, data)
         finally:
             self._listeners.pop(websocket, None)
@@ -93,12 +112,12 @@ class Dispatcher:
             return await websocket.receive_json()
         return await asyncio.wait_for(websocket.receive_json(), self._idle_timeout)
 
-    @staticmethod
-    async def _close(websocket, code):
+    async def _close(self, websocket, code):
         try:
-            await websocket.close(code=code)
+            # a stalled connection may not take the close either
+            await asyncio.wait_for(websocket.close(code=code), self._send_timeout)
         except Exception:
-            pass  # already gone
+            pass  # already gone, or stuck: the server drops it
 
     @staticmethod
     async def _call_hook(hook, identity):
@@ -123,14 +142,22 @@ class Dispatcher:
         qid = obj if isinstance(obj, str) else obj.qid
         if users is not None:
             users = {users} if isinstance(users, str) else set(users)
-        # a copy: closed sockets are removed below
-        for websocket, identity in list(self._listeners.items()):
-            if users is not None and identity not in users:
-                continue
-            try:
-                await websocket.send_json({"response": "change", "obj": qid})
-            except Exception:
-                self._listeners.pop(websocket, None)
+        message = {"response": "change", "obj": qid}
+        await asyncio.gather(
+            *(
+                self._send(websocket, message)
+                for websocket, identity in list(self._listeners.items())
+                if users is None or identity in users
+            )
+        )
+
+    async def _send(self, websocket, message):
+        """Send to one page; one that fails or is too slow is closed and dropped."""
+        try:
+            await asyncio.wait_for(websocket.send_json(message), self._send_timeout)
+        except Exception:
+            self._listeners.pop(websocket, None)
+            await self._close(websocket, GOING_AWAY)
 
     async def handle(self, websocket, data):
         if data.get("command") == "ping":

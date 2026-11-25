@@ -23,6 +23,15 @@
 
 ### Fixed
 
+- Live updates: `Dispatcher.signal_change` sent a change to one page after the other, without
+  a timeout, so one stalled connection held up every other page and the action that
+  signalled. Now it sends to all pages at once; a page that does not take the change within
+  `send_timeout` seconds (default 5) is closed, so it reconnects and reloads. When even the
+  close does not get through, the page is closed at its next ping.
+- Login: an unknown username was answered faster than a wrong password (no hash was
+  checked), which told which usernames exist; now both take a check. A broken hash in the
+  passwd file counts as a wrong password, and a hash made with other (older) argon2 settings
+  is replaced at the next login.
 - `SessionSecretKey` made the key with `random` (not meant for secrets) and wrote it
   readable by everyone; now `secrets`, and a file only its owner can read (`0600`). An
   existing key file keeps working; `chmod 600` it.

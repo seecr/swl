@@ -279,6 +279,7 @@ on two devices gets it on both. `Dispatcher(identify=fn)` takes another function
 | `await signal_change(obj, users=None)` | `obj`: object with a `qid`, or the qid; `users`: identities (or one) to send it to |
 | `connected_users()` | identities with at least one open page |
 | `Dispatcher(idle_timeout=seconds)` | close a page that sent nothing for that long (websocket.js pings every 10 s; background tabs about once a minute, so keep it above that) |
+| `Dispatcher(send_timeout=5)` | a change goes to all pages at once; a page that does not take it within this many seconds (a stalled connection) is closed: it reconnects and reloads its placeholders |
 | `async user_connected(identity)` / `async user_disconnected(identity)` | for subclasses: the first page of a user connected, the last one closed |
 
 The user is looked up once, when the page connects. After a logout the page goes to the login

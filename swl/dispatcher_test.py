@@ -66,6 +66,61 @@ async def test_disconnect_on_error_sending():
     assert len(dispatcher._listeners) == 0
 
 
+async def test_a_stalled_page_does_not_hold_up_the_others():
+    dispatcher = Dispatcher(send_timeout=0.1)
+    received = []
+
+    class Page:
+        def __init__(self, name, stalled=False):
+            self.name = name
+            self.stalled = stalled
+            self.closed = None
+
+        async def send_json(self, message):
+            if self.stalled:
+                await asyncio.sleep(60)  # a connection that takes nothing any more
+            received.append((self.name, message["obj"]))
+
+        async def close(self, code):
+            if self.stalled:
+                await asyncio.sleep(60)  # nor the close
+            self.closed = code
+
+    stalled, fine = Page("stalled", stalled=True), Page("fine")
+    dispatcher._listeners[stalled] = None
+    dispatcher._listeners[fine] = None
+
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    await dispatcher.signal_change("Room:1")
+    assert loop.time() - start < 1  # the send and the close of the stalled page time out
+
+    assert received == [("fine", "Room:1")]
+    assert list(dispatcher._listeners) == [fine]  # the stalled page is dropped
+    assert fine.closed is None
+
+
+async def test_changes_go_out_at_once():
+    dispatcher = Dispatcher()
+    order = []
+
+    class Page:
+        def __init__(self, name, delay):
+            self.name, self.delay = name, delay
+
+        async def send_json(self, message):
+            order.append(("start", self.name))
+            await asyncio.sleep(self.delay)
+            order.append(("done", self.name))
+
+    dispatcher._listeners[Page("slow", 0.05)] = None
+    dispatcher._listeners[Page("quick", 0)] = None
+    await dispatcher.signal_change("Room:1")
+    # both sends started before the slow one finished
+    assert order[:2] == [("start", "slow"), ("start", "quick")]
+    assert len(dispatcher._listeners) == 2
+
+
 def test_changes_go_to_every_page_without_users():
     dispatcher = Dispatcher()
     with (
@@ -216,3 +271,27 @@ def test_idle_pages_are_closed():
         assert exc_info.value.code == 1001
     assert dispatcher.connected_users() == set()
     assert dispatcher.events == [("online", "alice"), ("offline", "alice")]
+
+
+def test_a_dropped_page_is_closed_at_its_next_ping():
+    # a page whose change timed out and whose close did not get through either: it was
+    # dropped, but its connection works again, so it would never hear of a change
+    disconnected = []
+
+    class Recording(Dispatcher):
+        async def user_disconnected(self, identity):
+            disconnected.append(identity)
+
+    dispatcher = Recording()
+    with client_for(dispatcher) as client, connect(client, "alice") as page:
+        assert page.receive_json() == {"response": "pong"}
+        page.send_json({"command": "ping"})
+        assert page.receive_json() == {"response": "pong"}
+
+        dispatcher._listeners.clear()  # as _send does with a page that was too slow
+
+        page.send_json({"command": "ping"})
+        with pytest.raises(WebSocketDisconnect) as exc_info:
+            page.receive_json()
+        assert exc_info.value.code == 1001  # going away: websocket.js reconnects
+    assert disconnected == ["alice"]
