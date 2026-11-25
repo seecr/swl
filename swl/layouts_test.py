@@ -63,7 +63,7 @@ async def client(tmp_path):
                 "Users",
                 action="users_show",
                 icon="bi bi-people",
-                check=lambda request: request.user.admin,
+                scope="role:admin",  # SessionAuthBackend gives it to administrators
             )
         ],
         user=[MenuItem("Log out", url="/logout")],
