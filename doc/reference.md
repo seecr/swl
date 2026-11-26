@@ -725,7 +725,7 @@ On `window` after `swl-run.js` has loaded:
 | | |
 |---|---|
 | `swl_action(url, values)` / `swl.action(...)` | post to an action from javascript; `values` is an object or a query string; returns a promise of `true` (it succeeded) or `false` (`swl.fail()`, an HTTP error, no connection) |
-| `swl.rehydrate(id, context)` | reload a placeholder |
+| `swl.rehydrate(id, context)` | reload a placeholder (its id, or the element itself) |
 | `swl.kickstart(url, values)` | like `swl_action`, but first waits until the page and its placeholders have loaded |
 | `swl.ui.confirm(message)` | SWL's confirm dialog; a promise of `true`/`false` |
 | `swl.ui.error(message)`, `swl.ui.info(message)` | message dialogs |

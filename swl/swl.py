@@ -157,10 +157,7 @@ class SWL:
 
     @property
     def globals(self):
-        return dict(
-            styles=self._web_resources.styles,
-            scripts=self._web_resources.scripts,
-        )
+        return dict(styles=self.styles, scripts=self.scripts)
 
     @property
     def action_route(self):

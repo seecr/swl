@@ -16,7 +16,7 @@
  * swl-run.js is loaded by the test page, so all SWL event handlers are active.
  */
 
-import { swl_action, rehydrate } from "/static/swl/swl.js";
+import { swl_action, rehydrate, form_data } from "/static/swl/swl.js";
 import { _get } from "/static/swl/lang.js";
 
 const DIALOG = `
@@ -77,6 +77,13 @@ function fixture(html) {
     htmx.process(elem);
     return elem;
 }
+
+QUnit.module("helpers", () => {
+    QUnit.test("form_data: lists give a value more than once, null none", (assert) => {
+        let body = form_data({a: 1, b: ["x", null, "y"], c: null, d: undefined, e: ""});
+        assert.deepEqual([...body.entries()], [["a", "1"], ["b", "x"], ["b", "y"], ["e", ""]]);
+    });
+});
 
 QUnit.module("swl on htmx", (hooks) => {
     let original_fetch;

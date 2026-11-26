@@ -24,6 +24,8 @@
  * becomes visible again or the browser comes back online, it pings at once.
  */
 
+import { rehydrate } from "./swl.js";
+
 const PING_INTERVAL = 10000;
 const PONG_TIMEOUT = 5000;
 const MAX_RECONNECT_DELAY = 30000;
@@ -33,21 +35,17 @@ function _url() {
     return `${protocol}//${window.location.host}/ws`;
 }
 
-function _refresh(elem) {
-    htmx.trigger(elem, "swl-refresh", {context: {}}, false);
-}
-
 function _on_changed(qid) {
     for (let elem of document.querySelectorAll("[data-swl-on-changed]")) {
         if (elem.dataset.swlOnChanged.split(/\s+/).includes(qid)) {
-            _refresh(elem);
+            rehydrate(elem);
         }
     }
 }
 
 export function refresh_all() {
     for (let elem of document.querySelectorAll("[data-swl-on-changed]")) {
-        _refresh(elem);
+        rehydrate(elem);
     }
 }
 

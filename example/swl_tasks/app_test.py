@@ -89,7 +89,9 @@ def test_add_edit_toggle_delete(client):
 
     # new task: form in the modal, then save
     response = client.post(action(client, "task_new"))
-    assert assert_success(response)["swl-modal-open"]["calls"] == ["focus_title"]
+    events = assert_success(response)
+    assert "swl-modal-open" in events
+    assert events["swl-modal-call"]["calls"] == ["focus_title"]
     assert 'name="title"' in partials(response)["modal-content"]
 
     response = client.post(

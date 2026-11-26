@@ -60,7 +60,9 @@ function _set_values(body, values) {
     for (let [key, value] of Object.entries(values || {})) {
         body.delete(key);
         for (let each of _as_list(value)) {
-            body.append(key, each);
+            if (each !== null && each !== undefined) {
+                body.append(key, each);
+            }
         }
     }
 }
@@ -253,10 +255,7 @@ _on("swl-call", (e) => {
 /* Ask placeholders to reload; context is added to the request (see htmx:config:request below). */
 _on("swl-rehydrate", (e) => {
     for (let [id, context] of Object.entries(e.detail.placeholders || {})) {
-        let elem = document.getElementById(id);
-        if (elem) {
-            htmx.trigger(elem, REFRESH_EVENT, {context: context}, false);  // no bubbling: nested placeholders stay put
-        }
+        rehydrate(id, context);
     }
 });
 
@@ -294,7 +293,6 @@ _on("swl-modal-open", (e) => {
         return;
     }
     _open_modal(modal, e.detail.size || "lg", e.detail.scrollable == true);
-    _call_on_modal_shown(modal, e.detail.calls);
 });
 
 _on("swl-modal-call", (e) => {
@@ -596,7 +594,7 @@ _on("swl-saved", (e) => {
             elem.setAttribute("role", "status");
             target.append(elem);
         }
-        _show_saved(elem, delay ?? 2500);
+        _show_saved(elem, delay);  // the server's (response.saved.delay)
     }
 });
 
@@ -621,7 +619,7 @@ _on("swl-toast", (e) => {
         if (elem.matches(":popover-open")) {
             elem.hidePopover();
         }
-    }, (e.detail.delay ?? 500) + 200);  // + the time it takes to fade in
+    }, e.detail.delay + 200);  // the server's (response.toast.delay) + the time to fade in
 });
 
 /* ---------------------------------------------------------------- htmx integration */
@@ -797,12 +795,19 @@ async function kickstart(action, values) {
     return swl_action(action, values);
 }
 
-/* Reload a placeholder, optionally with extra context. */
-function rehydrate(placeholder_id, context) {
-    let elem = document.getElementById(placeholder_id);
+/* Reload a placeholder (an element or its id), optionally with extra context. */
+function rehydrate(placeholder, context) {
+    let elem = typeof placeholder === "string" ? document.getElementById(placeholder) : placeholder;
     if (elem) {
-        htmx.trigger(elem, REFRESH_EVENT, {context: context || {}}, false);
+        htmx.trigger(elem, REFRESH_EVENT, {context: context || {}}, false);  // no bubbling: nested placeholders stay put
     }
 }
 
-export { swl_action, kickstart, rehydrate, ui, place_info, set_color };
+/* FormData with values (an object; a list gives a value more than once, null none). */
+function form_data(values) {
+    let body = new FormData();
+    _set_values(body, values);
+    return body;
+}
+
+export { swl_action, kickstart, rehydrate, form_data, ui, place_info, set_color };

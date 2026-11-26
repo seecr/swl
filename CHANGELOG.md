@@ -25,6 +25,12 @@
   administrator can change another user's password with their own.
 - Adding a user (`user_create`) needs a password of at least 8 characters, as changing one
   does, and a username of letters, digits, `-` and `_` (the form says so too).
+- `open_modal(call=...)` sends its calls as `hydrate_modal(call=...)` does, in the event
+  `swl-modal-call`, no longer in `swl-modal-open` (its `calls` is gone). Nothing changes in
+  the browser; a test that looked at `events["swl-modal-open"]["calls"]` looks at
+  `events["swl-modal-call"]["calls"]`.
+- `swl.rehydrate()` (javascript) also takes the element itself, and `form_data(values)` is
+  exported from `swl.js`; `websocket.js` and `tree.js` use them instead of their own copies.
 
 ### Removed
 

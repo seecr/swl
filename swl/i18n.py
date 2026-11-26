@@ -63,11 +63,18 @@ def _format(text, variables):
     return text % variables if variables else text
 
 
+_NO_TRANSLATIONS = NullTranslations()  # the texts as written: English
+
+
+def _translations():
+    """The translations of the current request; outside one the texts as written."""
+    current = _current.get()
+    return current[1] if current else _NO_TRANSLATIONS
+
+
 def _(message, **variables):
     """The message in the language of the current request."""
-    current = _current.get()
-    text = current[1].gettext(message) if current else message
-    return _format(text, variables)
+    return _format(_translations().gettext(message), variables)
 
 
 gettext = _
@@ -75,11 +82,7 @@ gettext = _
 
 def ngettext(singular, plural, num, **variables):
     """Singular or plural, in the language of the current request; %(num)d is num."""
-    current = _current.get()
-    if current:
-        text = current[1].ngettext(singular, plural, num)
-    else:
-        text = singular if num == 1 else plural
+    text = _translations().ngettext(singular, plural, num)
     variables.setdefault("num", num)
     return _format(text, variables)
 
@@ -196,7 +199,7 @@ class I18n:
     def lang(self):
         """The current language as an HTML lang value ("nl", "pt-BR"); "en" outside a
         request, like the texts."""
-        return (current_locale() or "en").replace("_", "-")
+        return _locale().replace("_", "-")
 
 
 class I18nMiddleware:
@@ -266,18 +269,14 @@ TEMPLATE_FILTERS = dict(
 def install(env, i18n):
     """Jinja: {{ _("...") }}, {% trans %}, and the format_* filters."""
     env.add_extension("jinja2.ext.i18n")
-
-    def gettext(message):
-        current = _current.get()
-        return current[1].gettext(message) if current else message
-
-    def ngettext_(singular, plural, num):
-        current = _current.get()
-        if current:
-            return current[1].ngettext(singular, plural, num)
-        return singular if num == 1 else plural
-
-    env.install_gettext_callables(gettext=gettext, ngettext=ngettext_, newstyle=True)
+    # Jinja fills in the variables itself (newstyle), so only the lookup
+    env.install_gettext_callables(
+        gettext=lambda message: _translations().gettext(message),
+        ngettext=lambda singular, plural, num: _translations().ngettext(
+            singular, plural, num
+        ),
+        newstyle=True,
+    )
     env.filters.update(TEMPLATE_FILTERS)
 
 

@@ -26,11 +26,12 @@ A response without content is sent as "204 No Content", so htmx leaves the page 
 
 import json
 import re
-from urllib.parse import urlencode
 
 from markupsafe import escape
 from seecr_stdlib.config import Config
 from starlette.responses import Response
+
+from .utils import url as make_url
 
 __all__ = [
     "SuccessResponse",
@@ -196,16 +197,12 @@ class SuccessResponse(_SWLResponse):
         return self
 
     def open_modal(self, data, size="lg", scrollable=True, call=None, rehydrate=None):
-        if isinstance(call, str):
-            call = [call]
+        """hydrate_modal(data, ...) and open the modal; call: function name(s) to run once
+        it is visible."""
         if size not in ["sm", "lg", "xl"]:
             size = "lg"
-        self.hydrate(MODAL_CONTENT, data, rehydrate=rehydrate)
-        self._events["swl-modal-open"] = {
-            "size": size,
-            "scrollable": scrollable,
-            "calls": call or [],
-        }
+        self.hydrate_modal(data, rehydrate=rehydrate, call=call)
+        self._events["swl-modal-open"] = {"size": size, "scrollable": scrollable}
         return self
 
     def open_contextmenu(self, data, location):
@@ -218,10 +215,9 @@ class SuccessResponse(_SWLResponse):
         return self
 
     def set_url(self, url, **kwargs):
-        target_url = url
-        if len(kwargs) > 0:
-            target_url = "{}?{}".format(url, urlencode(kwargs))
-        self._hx_headers["HX-Replace-Url"] = target_url
+        """Show url in the address bar (without a new history entry), with kwargs as its
+        query string."""
+        self._hx_headers["HX-Replace-Url"] = make_url(url, **kwargs)
         return self
 
     def saved(self, target, delay=None):

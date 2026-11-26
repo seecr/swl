@@ -170,7 +170,7 @@ def test_open_modal():
     r = SuccessResponse().open_modal(data="blah")
     assert render(r) == (
         200,
-        {"swl-modal-open": {"size": "lg", "scrollable": True, "calls": []}},
+        {"swl-modal-open": {"size": "lg", "scrollable": True}},
         {MODAL_CONTENT: "blah"},
         {},
     )
@@ -178,19 +178,18 @@ def test_open_modal():
     r = SuccessResponse().open_modal(
         data="blah", call="method", size="xl", scrollable=False
     )
+    # the calls go as for hydrate_modal: swl.js runs them once the modal is visible
     assert render(r)[1] == {
-        "swl-modal-open": {"size": "xl", "scrollable": False, "calls": ["method"]}
+        "swl-modal-call": {"calls": ["method"]},
+        "swl-modal-open": {"size": "xl", "scrollable": False},
     }
 
     r = SuccessResponse().open_modal(
         data="blah", call=["method1", "method2"], size="huge"
     )
     assert render(r)[1] == {
-        "swl-modal-open": {
-            "size": "lg",
-            "scrollable": True,
-            "calls": ["method1", "method2"],
-        }
+        "swl-modal-call": {"calls": ["method1", "method2"]},
+        "swl-modal-open": {"size": "lg", "scrollable": True},
     }
 
     r = SuccessResponse().open_modal(data="blah", rehydrate=dict(action="/a"))

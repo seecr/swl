@@ -35,7 +35,7 @@
  * about. Selecting a node from the server posts select_url as a click does, unless notify=false.
  */
 
-import { swl_action, ui } from "./swl.js";
+import { form_data, swl_action, ui } from "./swl.js";
 
 function _jquery() {
     let $ = window.jQuery;
@@ -62,21 +62,9 @@ function _tree(tree_id) {
     return tree;
 }
 
-function _form_data(values) {
-    let body = new FormData();
-    for (let [key, value] of Object.entries(values)) {
-        for (let each of Array.isArray(value) ? value : [value]) {
-            if (each !== null && each !== undefined) {
-                body.append(key, each);
-            }
-        }
-    }
-    return body;
-}
-
 /* The nodes from the data action: a list of jstree nodes (JSON), see swl.tree.tree_node. */
 async function _load(url, values) {
-    let response = await fetch(url, {method: "POST", body: _form_data(values), headers: {Accept: "application/json"}});
+    let response = await fetch(url, {method: "POST", body: form_data(values), headers: {Accept: "application/json"}});
     if (response.redirected) {
         window.location.href = response.url;  // e.g. to the login page after the session expired
         return [];
