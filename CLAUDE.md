@@ -28,7 +28,8 @@ browser. MIT license. Maintained by Seecr (Johan Jonkers, Thijs Janssen).
   `swl-modal-open/-close`, `swl-contextmenu`, `swl-toast`, `swl-reset-form`, `swl-error`, ...),
   `HX-Redirect`, `HX-Replace-Url`. Empty response = 204, fail = 422 (+ `HX-Reswap: none`).
 - `swl/static/swl/swl.js`: browser side (event handlers, dialogs via `swl.ui`, `swl_action`,
-  `swl.rehydrate`, `swl.kickstart`, toasts); `swl-run.js` boots it; `websocket.js` = live updates
+  `swl.rehydrate`, `swl.kickstart`, toasts); `color.js` (the colour field, loaded by swl-run.js after swl.js);
+  `swl-run.js` boots it; `websocket.js` = live updates
   (`data-swl-on-changed` placeholders reload when the dispatcher signals a change, and all of
   them after a reconnect). `swl/dispatcher.py`: `signal_change(obj, users=[identities])` sends
   a change only to those users' pages (`websocket.user.identity`).

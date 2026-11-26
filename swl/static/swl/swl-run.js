@@ -11,7 +11,9 @@
  *
  * end license */
 
-import { swl_action, kickstart, rehydrate, ui, set_color } from "./swl.js"
+import { swl_action, kickstart, rehydrate, ui } from "./swl.js"
+// after swl.js: its listeners place the colour panel before color.js gives a colour the focus
+import { set_color } from "./color.js"
 import { set_lang } from "./lang.js"
 
 // For inline scripts such as swl/kickstart.j2 and application code, which cannot import the module.

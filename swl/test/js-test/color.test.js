@@ -16,7 +16,7 @@
  * panel with colours and red/green/blue fields.
  */
 
-import { set_color } from "/static/swl/swl.js";
+import { set_color } from "/static/swl/color.js";
 
 const $ = (selector) => document.querySelector(selector);
 const open = () => $("#c1-colors").matches(":popover-open");

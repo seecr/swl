@@ -31,6 +31,9 @@
   `events["swl-modal-call"]["calls"]`.
 - `swl.rehydrate()` (javascript) also takes the element itself, and `form_data(values)` is
   exported from `swl.js`; `websocket.js` and `tree.js` use them instead of their own copies.
+- The colour field's javascript is in `color.js` (was in `swl.js`), loaded by `swl-run.js`.
+  `window.swl.set_color` is unchanged; a module that imported `set_color` from `swl.js`
+  imports it from `color.js`.
 
 ### Removed
 
