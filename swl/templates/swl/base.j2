@@ -23,9 +23,9 @@
         {# SWL shows errors in a dialog (swl.js), so error responses are never swapped into the page #}
         <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"]}'>
 
-{% if SWL.cdn_url != "" %}
-    <link rel="preconnect" href="{{ SWL.cdn_url }}">
-{% endif %}
+{% for origin in SWL.preconnect %}
+        <link rel="preconnect" href="{{ origin }}" crossorigin>
+{% endfor %}
 {% for stylesheet in SWL.styles %}
         <link rel="stylesheet"
               href="{{ stylesheet.href }}"
@@ -34,7 +34,7 @@
               crossorigin="anonymous"{% endif %}>
 {% endfor %}
 
-        <link rel="stylesheet" href="/static/swl/swl.css?version={{ VERSION }}">
+        <link rel="stylesheet" href="/static/swl/swl.css?version={{ SWL.SWL_VERSION }}">
         {# SWL's texts for swl.js, in the language of the page (lang.js) #}
         <script type="application/json" id="swl-lang">{{ SWL.js_messages|tojson }}</script>
         {# SWL's icons for swl.js (swl/icons.py, "ui.icons") #}

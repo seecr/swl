@@ -34,7 +34,6 @@ from swl import SWL, StaticFiles, static_dir
 swl = SWL(config=Config({}), templates=[my_templates_dir])  # your templates first, then SWL's
 swl.register_modules(my_views)                               # modules with __actions__
 swl.register_action_kwargs(db=db)                            # extra arguments for every action
-swl.add_template_globals(VERSION=swl.SWL_VERSION)            # used by swl/base.j2
 
 app = Starlette(routes=[
     swl.action_route,                                        # /action/{action}
@@ -49,6 +48,10 @@ before using it, a cheap `304 Not Modified` when it did not change. Without it a
 keep using an old `swl.js` for days after an update, also when the page's own url has a
 `?version=`: JavaScript modules import `./swl.js` without it. Mount your own static files
 with it too.
+
+SWL's files have fixed paths: its templates load them from `/static/swl/` (so mount
+`static_dir` at `/static`), and `websocket.js` connects to `/ws` (see
+[Live updates](#live-updates)).
 
 Login needs Starlette's `SessionMiddleware` and `AuthenticationMiddleware` with
 `swl.session.SessionAuthBackend(userbase)`; see `example/swl_tasks/app.py` for a complete setup
@@ -437,7 +440,7 @@ This replaces `data-swl-tab` from SWL before htmx.
 The page skeleton: the web resources (see [Styling](#styling)), htmx, SWL's styles, the message
 dialog and the toast.
 
-- Variables: `title`, `body_class`, `VERSION` (required); `lang` (default: the language of
+- Variables: `title`, `body_class` (required); `lang` (default: the language of
   the request, see [Translations](#translations)); `kickstart`
   (optional: `{"action": url, "kwargs": {...}}` posts that action once the page and its
   placeholders have loaded, see [Deep links](#deep-links); `kwargs` may also be a JSON string).
@@ -463,7 +466,8 @@ Load SWL itself in `body_extra`:
 | `swl/placeholder.j2` | the `placeholder` macro | |
 | `swl/inputs.j2` | macros `text_input`, `password_input`, `number_input`, `date_input`, `textarea_input`, `color_input`: a label above the control (`swl-field`) with `SWL.ui` classes, for every framework. `mandatory=True` makes it required, `optional=True` adds "(optional)" to the label, `hint` a help text below it, `id` a fixed id. See [Form fields](#form-fields) | |
 | `swl/info.j2` | the `info(text, label=None)` macro: a small (i) button that shows `text` in a balloon. See [Help balloons](#help-balloons) | |
-| `swl/card.j2`, `swl/footer.j2`, `swl/alert.j2`, `swl/breadcrumbs.j2` | small Bootstrap pieces (older; need Bootstrap's CSS) | |
+| `swl/footer.j2` | the `footer(year, name, version=None, owner=None, owner_url=None, class_="")` macro: copyright left, name and version right (`swl-footer`) | |
+| `swl/card.j2`, `swl/alert.j2`, `swl/breadcrumbs.j2` | small Bootstrap pieces (older; need Bootstrap's CSS) | |
 
 ### Form fields
 
@@ -553,6 +557,7 @@ The choice does two things:
 - **The web resources** that `base.j2` loads (`swl/resources/*-web-resources.json`). To load
   something else (your own mirror, other versions), point `paths.resources` at your own JSON file
   with `styles` and `scripts` (it must include htmx); the framework's classes still apply.
+  `base.j2` adds a `preconnect` for every other site they come from (`SWL.preconnect`).
   To load a library *on top of* the framework's resources (e.g. jstree, see [Trees](#trees)),
   list its JSON file(s) in `paths.extra_resources`. Besides `href` (styles) or `src` (scripts)
   and `integrity`, an entry may have `package` (the npm name and version, e.g.
@@ -919,7 +924,6 @@ request: `format_date(d, "medium")`, `format_time`, `format_datetime(dt, tzinfo=
 | `ui.icons_stylesheet` | Bootstrap Icons | a style (`href`, `integrity`) that replaces the Bootstrap Icons stylesheet, or `false` for none |
 | `paths.resources` | the framework's | your own JSON file with `styles` and `scripts` for `base.j2` (must include htmx) |
 | `paths.extra_resources` | none | a JSON file (or a list of them) with more `styles` and `scripts`, loaded after the framework's (or `paths.resources`); e.g. for [Trees](#trees) |
-| `urls.cdn` | `https://cdn.jsdelivr.net` | `{BASE_URL}` in resource urls; `base.j2` preconnects to it |
 | `response.toast.delay` | `500` | toast duration in ms |
 | `response.toast.background` | none | toast background color |
 | `response.saved.delay` | `2500` | how long "Saved" shows (`saved()`), in ms |

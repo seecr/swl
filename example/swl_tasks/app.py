@@ -159,7 +159,6 @@ def create_app(data_dir, userbase=None, framework="swl"):
     swl.add_template_filters(fromisoformat=datetime.fromisoformat)
     swl.register_modules(account, views)  # account: login, users and password dialogs
     swl.register_action_kwargs(userbase=userbase, store=store, dispatcher=dispatcher)
-    swl.add_template_globals(VERSION=swl.SWL_VERSION)
     # the menu of the layouts: the pages, a group for admins ("Manage") and the user's
     # own menu; "Users" and "Account" are actions that open SWL's dialogs
     # (swl/views/account.py)

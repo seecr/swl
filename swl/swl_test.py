@@ -34,11 +34,11 @@ def test_swl(tmp_path):
     )
     swl = SWL(
         config=Config(
-            {"urls": {"cdn": "http://example.com"}, "paths": {"resources": conf_path}}
+            {"paths": {"resources": conf_path}}
         )
     )
     assert swl.styles[0]["href"] == "test.css"
-    # assert swl.web_resources.base_url == "http://example.com"
+    assert swl.preconnect == []  # all from this site
 
 
 def test_swl_extra_resources(tmp_path):
@@ -56,7 +56,38 @@ def test_swl_extra_resources(tmp_path):
 def test_swl_default():
     swl = SWL(config=Config({}))
     assert len(swl.styles) == 2
-    # assert swl.web_resources.base_url == ""
+    assert swl.preconnect == ["https://cdn.jsdelivr.net"]
+
+
+def test_base_page_needs_no_version_global():
+    swl = SWL(config=Config({}))
+    html = swl.template("swl/base.j2").render(title="t", body_class="")
+    assert f"/static/swl/swl.css?version={swl.SWL_VERSION}" in html
+    assert '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' in html
+
+
+def test_footer():
+    swl = SWL(config=Config({}))
+    footer = swl.template("swl/footer.j2").module.footer
+
+    html = str(footer(2026, "My App", "1.2.0"))
+    assert 'class="swl-footer"' in html
+    assert "&copy; 2026</span>" in html
+    assert "<span>My App 1.2.0</span>" in html
+    assert "seecr" not in html.lower()
+
+    html = str(
+        footer(
+            "2024-2026",
+            "My App",
+            owner="Me & Co",
+            owner_url="https://example.org",
+            class_="dark",
+        )
+    )
+    assert 'class="swl-footer dark"' in html
+    assert '&copy; 2024-2026 <a href="https://example.org">Me &amp; Co</a></span>' in html
+    assert "<span>My App</span>" in html
 
 
 def test_password_managers_ignore():

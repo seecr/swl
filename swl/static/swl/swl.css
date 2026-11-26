@@ -54,6 +54,14 @@ html.swl-wait, html.swl-wait * { cursor: wait !important; }
 .swl-hidden { display: none !important; }
 .swl-stack > *, .swl-row > *, .swl-end > * { margin-top: 0; margin-bottom: 0; }
 
+/* the footer (swl/footer.j2) */
+.swl-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem;
+    margin-top: auto; padding: .5rem 1rem;
+    border-top: 1px solid var(--swl-border); color: var(--swl-muted); font-size: .875em;
+}
+.swl-footer a { color: inherit; }
+
 /* ---------------------------------------------------------------- buttons used by SWL itself */
 
 .swl-btn {

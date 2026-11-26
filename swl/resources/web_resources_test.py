@@ -190,3 +190,24 @@ def test_every_entry_names_its_package(path):
         match = JSDELIVR.match(url)
         assert match, url
         assert entry.get("package") == f"{match[1]}@{match[2]}", url
+
+
+def test_origins(tmp_path):
+    (tmp_path / "test.json").write_text(
+        json.dumps(
+            {
+                "styles": [
+                    {"href": "https://cdn.example.org/a.css"},
+                    {"href": "/static/b.css"},
+                ],
+                "scripts": [
+                    {"src": "https://cdn.example.org/a.js"},
+                    {"src": "http://other.example.org:8080/c.js"},
+                ],
+            }
+        )
+    )
+    assert WebResources(tmp_path / "test.json").origins == [
+        "https://cdn.example.org",
+        "http://other.example.org:8080",
+    ]

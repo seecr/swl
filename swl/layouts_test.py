@@ -51,7 +51,6 @@ async def client(tmp_path):
     swl = SWL(config=Config({}), templates=[templates])
     swl.register_modules(account)
     swl.register_action_kwargs(userbase=userbase)
-    swl.add_template_globals(VERSION="test")
     swl.set_menu(
         title="Test App",
         main=[
@@ -110,7 +109,6 @@ def test_without_a_menu(tmp_path):
         '{% extends "swl/layouts/sidebar.j2" %}{% block content %}X{% endblock %}'
     )
     swl = SWL(config=Config({}), templates=[templates])
-    swl.add_template_globals(VERSION="test")
 
     class Request:
         url = type("Url", (), {"path": "/"})()
@@ -135,7 +133,6 @@ def test_the_layout_icons_are_named_icons(tmp_path, layout):
         ),
         templates=[templates],
     )
-    swl.add_template_globals(VERSION="test")
     swl.set_menu(main=[MenuItem("Tasks", url="/tasks")])  # topbar: a menu button
 
     class Request:

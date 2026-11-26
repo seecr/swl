@@ -4,6 +4,11 @@
 
 ### Changed
 
+- `swl/footer.j2` is neutral: `footer(year, name, version=None, owner=None, owner_url=None,
+  class_="")` with the new `swl-footer` style, instead of a Seecr footer with Bootstrap
+  classes. `version` is used now (it was ignored: the footer showed `VERSION`). For the old
+  look: `footer(year, name, VERSION, owner="seecr", owner_url="https://seecr.nl",
+  class_="bg-seecr")`.
 - pytest, pytest-asyncio, pytest-xdist, seecr-testtools and httpx2 are no longer installed
   with SWL: they are the extra `test`, for tests that use `swl.test_utils`. An application
   puts `swl[test]` in its test dependencies. `setuptools-scm` is only needed to build SWL.
@@ -21,8 +26,20 @@
 - Adding a user (`user_create`) needs a password of at least 8 characters, as changing one
   does, and a username of letters, digits, `-` and `_` (the form says so too).
 
+### Removed
+
+- The setting `urls.cdn` and `{BASE_URL}` in resource files: no file used it, so it did
+  nothing but set the `preconnect`. `base.j2` now preconnects to the sites the styles and
+  scripts actually come from (`SWL.preconnect`). `WebResources` lost its `base_url`
+  argument. For another CDN or a mirror (e.g. cdn.seecr.nl, which has other paths), use
+  `paths.resources` with a JSON file of your own.
+
 ### Fixed
 
+- `swl/base.j2` and the layouts needed a template global `VERSION` from the application (and
+  put the application's version on `swl.css?version=`); they use SWL's own version now. An
+  application can drop `add_template_globals(VERSION=swl.SWL_VERSION)` unless its own
+  templates use it.
 - Live updates: `Dispatcher.signal_change` sent a change to one page after the other, without
   a timeout, so one stalled connection held up every other page and the action that
   signalled. Now it sends to all pages at once; a page that does not take the change within

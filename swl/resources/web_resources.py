@@ -14,6 +14,7 @@
 import importlib.resources
 import json
 import pathlib
+from urllib.parse import urlsplit
 
 # Fields an entry may have besides "href" (styles) or "src" (scripts): "integrity" (the
 # SRI hash), and for tools that check for outdated libraries (SWL ignores them) "package"
@@ -77,7 +78,7 @@ class WebResources:
     icons_stylesheet replaces it: a style ({"href": ..., "integrity": ...}), or False to
     leave it out; None keeps it (swl/icons.py)."""
 
-    def __init__(self, path=None, base_url=None, extra=(), icons_stylesheet=None):
+    def __init__(self, path=None, extra=(), icons_stylesheet=None):
         confs = [_load(path or web_resources)]
         if isinstance(extra, (str, pathlib.PurePath)):
             extra = [extra]
@@ -93,11 +94,9 @@ class WebResources:
         ]
         if icons_stylesheet is not None:
             styles = _replace_icons(styles, icons_stylesheet)
-        self._styles = [
-            {**style, "href": style["href"].format(BASE_URL=base_url)} for style in styles
-        ]
+        self._styles = [dict(style) for style in styles]
         self._scripts = [
-            {**script, "src": script["src"].format(BASE_URL=base_url)}
+            dict(script)
             for conf in confs
             for script in conf.get("scripts", [])
             if is_valid(script, mandatory=["src"], allowed=["src", *OPTIONAL_KEYS])
@@ -110,3 +109,16 @@ class WebResources:
     @property
     def scripts(self):
         return self._scripts
+
+    @property
+    def origins(self):
+        """The origins ("https://cdn.jsdelivr.net") of the styles and scripts that come
+        from another site, in order of first use."""
+        urls = [s["href"] for s in self._styles] + [s["src"] for s in self._scripts]
+        found = []
+        for url in urls:
+            parts = urlsplit(url)
+            origin = f"{parts.scheme}://{parts.netloc}"
+            if parts.scheme in ("http", "https") and origin not in found:
+                found.append(origin)
+        return found

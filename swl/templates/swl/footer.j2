@@ -11,15 +11,24 @@
 #
 ## end license #}
 
-{% macro footer(year, name, version) %}
-<footer class="footer mt-auto bg-seecr fw-lighter px-2">
-    <div class="d-flex flex-row justify-content-between">
-        <div class="d-flex flex-row gap-1">
-            <span>Copyright &copy; {{ year }}</span>
-            <span class="seecr-orange">|</span>
-            <a href="https://seecr.nl" target="_blank">seecr</a>
-        </div>
-        <span>{{ name }} {{ VERSION }}</span>
-    </div>
+{#
+ # A footer: copyright on the left, the app's name and version on the right (swl-footer,
+ # swl.css; at the bottom of the page when the page is a column of full height).
+ #
+ #   {% from "swl/footer.j2" import footer %}
+ #   {{ footer(2026, "My App", VERSION, owner="My Company", owner_url="https://example.org") }}
+ #
+ #   year      - the year (or years: "2024-2026") of the copyright
+ #   name      - the app's name
+ #   version   - its version (optional)
+ #   owner     - who has the copyright (optional); owner_url makes it a link
+ #   class_    - extra classes, e.g. for colours of your own
+ #}
+{% macro footer(year, name, version=None, owner=None, owner_url=None, class_="") %}
+<footer class="swl-footer{{ ' ' ~ class_ if class_ }}">
+    <span>&copy; {{ year }}
+    {%- if owner %} {% if owner_url %}<a href="{{ owner_url }}">{{ owner }}</a>{% else %}{{ owner }}{% endif %}{% endif -%}
+    </span>
+    <span>{{ name }}{% if version %} {{ version }}{% endif %}</span>
 </footer>
 {% endmacro %}

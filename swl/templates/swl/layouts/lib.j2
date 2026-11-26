@@ -47,6 +47,6 @@
 
 {# The stylesheet and script of the layouts; in <body>, so a page's own head_extra keeps them #}
 {% macro assets() -%}
-<link rel="stylesheet" href="/static/swl/swl-layouts.css?version={{ VERSION }}">
-<script src="/static/swl/layouts.js?version={{ VERSION }}" defer></script>
+<link rel="stylesheet" href="/static/swl/swl-layouts.css?version={{ SWL.SWL_VERSION }}">
+<script src="/static/swl/layouts.js?version={{ SWL.SWL_VERSION }}" defer></script>
 {%- endmacro %}
