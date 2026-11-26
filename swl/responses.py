@@ -65,11 +65,12 @@ def id_selector(element_id):
 
 
 def _check_rehydrate(rehydrate):
+    """rehydrate with a context ({} when it has none); a copy, the caller's dict stays as
+    it is."""
     if rehydrate is not None:
         if "action" not in rehydrate:
             raise ValueError("action missing from rehydrate")
-        if "context" not in rehydrate:
-            rehydrate["context"] = {}
+        rehydrate = {"context": {}, **rehydrate}
     return rehydrate
 
 
@@ -119,7 +120,7 @@ class _SWLResponse(Response):
             ]
         self.raw_headers.extend(kept)
         for key, value in headers.items():
-            self.headers[key] = value
+            self.headers[key] = value  # replaces: sent again, no header twice
         await super().__call__(scope, receive, send)
 
 
@@ -178,7 +179,9 @@ class SuccessResponse(_SWLResponse):
 
     def trigger(self, event, **detail):
         """Trigger a javascript event on the element that made the request (bubbles to
-        document)."""
+        document). An event can be triggered once per response: a second trigger of the
+        same name (also one of SWL's own, "swl-...") is a ValueError, as one would lose
+        the other's detail."""
         if event in self._events:
             raise ValueError(f"event {event!r} already triggered in this response")
         self._events[event] = detail
@@ -198,7 +201,8 @@ class SuccessResponse(_SWLResponse):
 
     def open_modal(self, data, size="lg", scrollable=True, call=None, rehydrate=None):
         """hydrate_modal(data, ...) and open the modal; call: function name(s) to run once
-        it is visible."""
+        it is visible. There is one modal: called again, the last content, size and
+        scrollable win (the calls add up)."""
         if size not in ["sm", "lg", "xl"]:
             size = "lg"
         self.hydrate_modal(data, rehydrate=rehydrate, call=call)
@@ -206,6 +210,9 @@ class SuccessResponse(_SWLResponse):
         return self
 
     def open_contextmenu(self, data, location):
+        """The context menu with data (HTML) at location ({"x": ..., "y": ...}, page
+        coordinates, e.g. the request's event_x and event_y). There is one context menu:
+        called again, the last one wins."""
         self.hydrate(CONTEXTMENU, data)
         self._events["swl-contextmenu"] = {"x": location["x"], "y": location["y"]}
         return self
@@ -234,6 +241,7 @@ class SuccessResponse(_SWLResponse):
         return self
 
     def toast(self, text, delay=None, background=None):
+        """Show text for a moment. There is one toast: called again, the last one wins."""
         if delay is None:
             delay = self._config.get("toast.delay", 500)
         toast_options = {"delay": delay}

@@ -20,7 +20,13 @@ from starlette.applications import Starlette
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from .responses import MODAL_CONTENT, FailResponse, SuccessResponse, id_selector
+from .responses import (
+    CONTEXTMENU,
+    MODAL_CONTENT,
+    FailResponse,
+    SuccessResponse,
+    id_selector,
+)
 from .swl import SWL
 
 
@@ -347,3 +353,52 @@ def test_http_response():
     assert response.status_code == 422
     assert response.headers["HX-Reswap"] == "none"
     assert json.loads(response.headers["HX-Trigger"]) == {"swl-error": {"message": "No"}}
+
+
+def test_one_toast_modal_and_contextmenu_the_last_wins():
+    r = SuccessResponse().toast("first", delay=100).toast("second")
+    events, partials = render(r)[1:3]
+    assert partials == {"toast-body": "second"}
+    assert events == {"swl-toast": {"delay": 500}}
+
+    r = SuccessResponse().open_modal("a", size="sm", call="f").open_modal("b", call="g")
+    events, partials = render(r)[1:3]
+    assert partials == {MODAL_CONTENT: "b"}
+    assert events["swl-modal-open"] == {"size": "lg", "scrollable": True}
+    assert events["swl-modal-call"] == {"calls": ["f", "g"]}
+
+    r = SuccessResponse().open_contextmenu("a", {"x": 1, "y": 2})
+    r.open_contextmenu("b", {"x": 3, "y": 4})
+    events, partials = render(r)[1:3]
+    assert partials == {CONTEXTMENU: "b"}
+    assert events == {"swl-contextmenu": {"x": 3, "y": 4}}
+
+
+def test_rehydrate_leaves_the_callers_dict_alone():
+    recipe = {"action": "/a"}
+    r = SuccessResponse().hydrate("p", "x", rehydrate=recipe)
+    assert recipe == {"action": "/a"}
+    assert render(r)[1]["swl-recipe"] == {
+        "recipes": {"p": {"action": "/a", "context": {}}}
+    }
+
+
+async def test_sent_twice_the_same_headers():
+    r = SuccessResponse().hydrate("p", "x").toast("hi")
+    r.set_cookie("c", "1")
+
+    async def send_twice():
+        sent = []
+
+        async def send(message):
+            sent.append(message)
+
+        scope = {"type": "http", "method": "POST"}
+        for _ in range(2):
+            await r(scope, None, send)
+        return [m["headers"] for m in sent if m["type"] == "http.response.start"]
+
+    first, second = await send_twice()
+    assert first == second
+    assert sum(1 for k, _ in first if k == b"hx-trigger") == 1
+    assert sum(1 for k, _ in first if k == b"set-cookie") == 1

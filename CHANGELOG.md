@@ -50,6 +50,8 @@
 
 ### Fixed
 
+- `hydrate(..., rehydrate=recipe)` added `"context": {}` to the caller's `recipe` dict; it
+  uses a copy now.
 - `swl/base.j2` and the layouts needed a template global `VERSION` from the application (and
   put the application's version on `swl.css?version=`); they use SWL's own version now. An
   application can drop `add_template_globals(VERSION=swl.SWL_VERSION)` unless its own
