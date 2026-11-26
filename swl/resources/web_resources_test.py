@@ -211,3 +211,19 @@ def test_origins(tmp_path):
         "https://cdn.example.org",
         "http://other.example.org:8080",
     ]
+
+
+def test_entries_are_checked_and_copied(tmp_path):
+    style = {"href": "a.css"}
+    path = tmp_path / "test.json"
+    path.write_text(json.dumps({"styles": [style], "scripts": [{"src": "a.js"}]}))
+    res = WebResources(path)
+    assert res.styles == [{"href": "a.css", "integrity": ""}]
+    assert res.scripts == [{"src": "a.js", "integrity": ""}]
+
+    path.write_text(json.dumps({"scripts": [{"href": "a.js"}]}))
+    with pytest.raises(ValueError, match="Missing src in script"):
+        WebResources(path)
+    path.write_text(json.dumps({"scripts": [{"src": "a.js", "icons": True}]}))
+    with pytest.raises(ValueError, match="Invalid key icons in script"):
+        WebResources(path)

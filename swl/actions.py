@@ -60,13 +60,21 @@ class Actions:
         logger.debug(f"   - {method.__name__} - {is_allowed.__doc__}")
 
         key = self._key(method.__name__)
-        if (existing := self._actions.get(key)) and existing["func"] is not method:
+        settings = (authenticated, is_authorized)
+        if existing := self._actions.get(key):
             # the url is made from the name: two actions with one name would share it
-            raise ValueError(
-                f"Action {method.__name__!r} already registered "
-                f"(from {existing['func'].__module__}, now from {method.__module__})"
-            )
-        self._actions[key] = dict(func=method, is_allowed=is_allowed)
+            if existing["func"] is not method:
+                raise ValueError(
+                    f"Action {method.__name__!r} already registered "
+                    f"(from {existing['func'].__module__}, now from {method.__module__})"
+                )
+            if existing["settings"] != settings:
+                before = existing["is_allowed"].__doc__
+                raise ValueError(
+                    f"Action {method.__name__!r} already registered with other "
+                    f"settings ({is_allowed.__doc__} now, {before} before)"
+                )
+        self._actions[key] = dict(func=method, is_allowed=is_allowed, settings=settings)
 
     def register_kwarg(self, key, value):
         self._extra_kwargs[key] = value
@@ -86,20 +94,16 @@ class Actions:
         return ActionMethodWrap(self, method, authenticated=authenticated, **kwargs)
 
     async def handle(self, request):
-        if "action" in request.path_params:
-            key = request.path_params["action"]
-            if (action := self.get(key)) is None:
-                raise HTTPException(404)
-            logger.debug(f"handle {self._path}/{key[:8]}.. {action['func'].__name__}")
+        key = request.path_params.get("action")
+        if (action := self.get(key)) is None:
+            raise HTTPException(404)
+        logger.debug(f"handle {self._path}/{key[:8]}.. {action['func'].__name__}")
 
-            user = request.user if "user" in request.scope else None
-            if not await action["is_allowed"](user, request, **self._extra_kwargs):
-                # action["authenticated"] is True and not request.user.is_authenticated:
-                raise HTTPException(403)
+        user = request.user if "user" in request.scope else None
+        if not await action["is_allowed"](user, request, **self._extra_kwargs):
+            raise HTTPException(403)
 
-            result = await action["func"](request, **self._extra_kwargs)
-            return result
-        raise HTTPException(404)
+        return await action["func"](request, **self._extra_kwargs)
 
 
 def is_authorized_fn(authenticated, is_authorized):
@@ -135,8 +139,6 @@ class ActionMethodWrap:
     ):
         self._actions = actions
         self._method = method
-        self._authenticated = authenticated
-        self._is_authorized = is_authorized
         if is_authorized is not None and not authenticated:
             raise ValueError("is_authorized can only be set when authenticated is True")
         self.is_allowed = is_authorized_fn(authenticated, is_authorized)

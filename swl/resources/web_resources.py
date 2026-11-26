@@ -29,19 +29,16 @@ bootstrap_web_resources = (
 web_resources = bootstrap_web_resources
 
 
-def is_valid(data, mandatory, allowed):
-    if not isinstance(data, dict):
-        raise ValueError("Invalid data")
-
-    for key in mandatory:
-        if key not in data:
-            raise ValueError(f"Missing {key} in style")
-
-    data.setdefault("integrity", "")
-    if len(set(data.keys()).difference(allowed)) > 0:
-        raise ValueError("Invalid key in style")
-
-    return True
+def _checked(entry, url_key, kind, allowed):
+    """A copy of a style (url_key "href") or script ("src") entry, with an "integrity"
+    ("" when it has none); ValueError when it is not one."""
+    if not isinstance(entry, dict):
+        raise ValueError(f"Invalid {kind}: {entry!r}")
+    if url_key not in entry:
+        raise ValueError(f"Missing {url_key} in {kind} {entry!r}")
+    if unknown := set(entry).difference([url_key, *allowed]):
+        raise ValueError(f"Invalid key {', '.join(sorted(unknown))} in {kind} {entry!r}")
+    return {"integrity": "", **entry}
 
 
 def _load(path):
@@ -52,9 +49,8 @@ def _load(path):
 
 def _replace_icons(styles, icons_stylesheet):
     if icons_stylesheet is not False:
-        icons_stylesheet = dict(icons_stylesheet, icons=True)
-        is_valid(
-            icons_stylesheet, mandatory=["href"], allowed=["href", "integrity", "icons"]
+        icons_stylesheet = _checked(
+            dict(icons_stylesheet, icons=True), "href", "style", ["integrity", "icons"]
         )
     result, replaced = [], False
     for style in styles:
@@ -85,21 +81,17 @@ class WebResources:
         confs.extend(_load(each) for each in extra or ())
 
         styles = [
-            style
+            _checked(style, "href", "style", ["icons", *OPTIONAL_KEYS])
             for conf in confs
             for style in conf.get("styles", [])
-            if is_valid(
-                style, mandatory=["href"], allowed=["href", "icons", *OPTIONAL_KEYS]
-            )
         ]
         if icons_stylesheet is not None:
             styles = _replace_icons(styles, icons_stylesheet)
-        self._styles = [dict(style) for style in styles]
+        self._styles = styles
         self._scripts = [
-            dict(script)
+            _checked(script, "src", "script", OPTIONAL_KEYS)
             for conf in confs
             for script in conf.get("scripts", [])
-            if is_valid(script, mandatory=["src"], allowed=["src", *OPTIONAL_KEYS])
         ]
 
     @property

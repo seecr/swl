@@ -258,6 +258,17 @@ def test_register_same_name_twice(write_module):
         actions.register_module(mod_b)
 
 
+def test_register_same_function_with_other_settings(write_module):
+    write_module("mod_c.py", "async def show(x):\n return 1\n__actions__ = [show]")
+    import mod_c
+
+    actions = Actions()
+    actions.register_method(mod_c.show)
+    actions.register_method(mod_c.show, authenticated=True)  # the same settings: fine
+    with pytest.raises(ValueError, match="'show' already registered with other settings"):
+        actions.register_method(mod_c.show, authenticated=False)
+
+
 async def test_actions_only_post(environment):
     client, swl, userbase = environment
     assert client.post(swl.register("show_account")).status_code == 200

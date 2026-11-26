@@ -43,6 +43,8 @@
   the same way) and without the obsolete `shrink-to-fit=no` and `Content-Language`.
   `<html>` no longer has Bootstrap's `class="h-100"`; swl.css gives `html` the same
   `height: 100%`, now for every framework. The example looks the same in all four.
+- Registering the same action function again with other settings (`authenticated`,
+  `is_authorized`) raises a `ValueError`; it replaced the first registration silently.
 
 ### Removed
 

@@ -9,6 +9,7 @@
 # "Seecr Web Lib" is licensed under the MIT License; see the LICENSE file.
 # SPDX-License-Identifier: MIT
 #
+## end license ##
 
 from datetime import date
 from types import ModuleType
