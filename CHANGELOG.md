@@ -39,6 +39,10 @@
   (`swl.views.account.is_admin`, usable for your own actions): anyone else gets 403 (SWL's
   "not allowed" message) instead of a message of their own. The screens only show these to
   administrators.
+- `swl/base.j2` is HTML5 (`<!DOCTYPE html>`, was XHTML 1.0 Strict, which browsers rendered
+  the same way) and without the obsolete `shrink-to-fit=no` and `Content-Language`.
+  `<html>` no longer has Bootstrap's `class="h-100"`; swl.css gives `html` the same
+  `height: 100%`, now for every framework. The example looks the same in all four.
 
 ### Removed
 

@@ -192,7 +192,7 @@ def test_requests_get_their_language():
 def test_the_page_language():
     swl, client = make_app()
     page = client.get("/", headers={"accept-language": "nl"}).text
-    assert '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="nl" lang="nl"' in page
+    assert '<html lang="nl"' in page
     assert '"confirm": "Bevestigen"' in page  # swl.js texts
     assert '<span data-swl-lang-key="yes">Ja</span>' in page
     page = client.get("/").text

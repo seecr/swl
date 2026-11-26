@@ -64,6 +64,8 @@ def test_base_page_needs_no_version_global():
     html = swl.template("swl/base.j2").render(title="t", body_class="")
     assert f"/static/swl/swl.css?version={swl.SWL_VERSION}" in html
     assert '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' in html
+    assert html.lstrip().startswith("<!DOCTYPE html>\n<html lang=\"en\"")
+    assert "xhtml" not in html and "h-100" not in html
 
 
 def test_footer():
