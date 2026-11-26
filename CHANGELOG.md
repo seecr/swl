@@ -34,6 +34,11 @@
 - The colour field's javascript is in `color.js` (was in `swl.js`), loaded by `swl-run.js`.
   `window.swl.set_color` is unchanged; a module that imported `set_color` from `swl.js`
   imports it from `color.js`.
+- Adding, deleting and switching administrators (`user_create`, `user_delete`,
+  `user_set_admin`) are registered with `is_authorized=is_admin`
+  (`swl.views.account.is_admin`, usable for your own actions): anyone else gets 403 (SWL's
+  "not allowed" message) instead of a message of their own. The screens only show these to
+  administrators.
 
 ### Removed
 

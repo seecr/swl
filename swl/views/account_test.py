@@ -43,7 +43,7 @@ async def test_user_create(environment):
         swl.register("user_create"),
         data={"username": "jane", "password": "secret123"},
     )
-    assert_fail(response, "Unauthorized; only admin-users can create users")
+    assert response.status_code == 403
 
     # Admin logged in
     login_user(client, "admin", "admin_password")
@@ -113,7 +113,7 @@ async def test_user_delete(environment):
 
     # Delete for admin users only
     response = client.post(swl.register("user_delete"), data={"username": "Jane"})
-    assert_fail(response, "Unauthorized; only admin-users can delete users")
+    assert response.status_code == 403
 
     # Switch to admin, create and delete user
     login_user(client, "admin", "admin_password")
@@ -158,7 +158,7 @@ async def test_user_make_admin(environment):
 
     # Set admin is for admin users only
     response = client.post(swl.register("user_set_admin"), data={"username": "Jane"})
-    assert_fail(response, "Unauthorized; only admin-users can set admin on users")
+    assert response.status_code == 403
 
 
 async def test_user_make_admin_not_on_self(environment):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: swl VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-25 13:44+0000\n"
+"POT-Creation-Date: 2026-11-26 09:49+0000\n"
 "PO-Revision-Date: 2026-11-01 18:16+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -18,63 +18,63 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: swl/i18n.py:286 swl/templates/swl/dialog.j2:20
+#: swl/i18n.py:285 swl/templates/swl/dialog.j2:20
 msgid "Confirm"
 msgstr "Bestätigen"
 
-#: swl/i18n.py:287 swl/templates/swl/dialog.j2:25
+#: swl/i18n.py:286 swl/templates/swl/dialog.j2:25
 msgid "Yes"
 msgstr "Ja"
 
-#: swl/i18n.py:288 swl/templates/swl/dialog.j2:24
+#: swl/i18n.py:287 swl/templates/swl/dialog.j2:24
 msgid "No"
 msgstr "Nein"
 
-#: swl/i18n.py:289 swl/templates/swl/dialog.j2:26
+#: swl/i18n.py:288 swl/templates/swl/dialog.j2:26
 msgid "Ok"
 msgstr "Ok"
 
-#: swl/i18n.py:290
+#: swl/i18n.py:289
 msgid "Error"
 msgstr "Fehler"
 
-#: swl/i18n.py:291
+#: swl/i18n.py:290
 msgid "Info"
 msgstr "Information"
 
-#: swl/i18n.py:292
+#: swl/i18n.py:291
 msgid "The server could not process the request"
 msgstr "Der Server konnte die Anfrage nicht verarbeiten"
 
-#: swl/i18n.py:293
+#: swl/i18n.py:292
 msgid "The server could not be reached"
 msgstr "Der Server ist nicht erreichbar"
 
-#: swl/i18n.py:294
+#: swl/i18n.py:293
 msgid "You are not allowed to do this, or your session has expired"
 msgstr "Sie sind dazu nicht berechtigt, oder Ihre Sitzung ist abgelaufen"
 
-#: swl/i18n.py:295
+#: swl/i18n.py:294
 msgid "The requested action does not exist"
 msgstr "Die angeforderte Aktion existiert nicht"
 
-#: swl/i18n.py:296
+#: swl/i18n.py:295
 msgid "This is too large to send (a file, perhaps)"
 msgstr "Das ist zu groß zum Senden (vielleicht eine Datei)"
 
-#: swl/i18n.py:297
+#: swl/i18n.py:296
 msgid "The server sent an unexpected response"
 msgstr "Der Server hat eine unerwartete Antwort gesendet"
 
-#: swl/i18n.py:298
+#: swl/i18n.py:297
 msgid "Unknown function"
 msgstr "Unbekannte Funktion"
 
-#: swl/i18n.py:299
+#: swl/i18n.py:298
 msgid "Error in function"
 msgstr "Fehler in Funktion"
 
-#: swl/i18n.py:300
+#: swl/i18n.py:299
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -281,7 +281,7 @@ msgstr "Administrator: %(username)s"
 msgid "You cannot delete yourself"
 msgstr "Sie können sich nicht selbst löschen"
 
-#: swl/templates/swl/users_list.j2:45 swl/views/account.py:153
+#: swl/templates/swl/users_list.j2:45 swl/views/account.py:150
 msgid "Switch administrator off before deleting this user"
 msgstr "Schalten Sie Administrator aus, bevor Sie diesen Benutzer löschen"
 
@@ -295,39 +295,37 @@ msgstr "%(username)s löschen"
 msgid "Delete user '%(username)s'?"
 msgstr "Benutzer '%(username)s' löschen?"
 
-#: swl/views/account.py:55
+#: swl/views/account.py:60
 msgid "Unauthorized; only admin-users can change other users passwords"
 msgstr ""
 "Nicht berechtigt; nur Administratoren können Passwörter anderer Benutzer "
 "ändern"
 
-#: swl/views/account.py:62
+#: swl/views/account.py:67
 msgid "Password incorrect"
 msgstr "Passwort falsch"
 
-#: swl/views/account.py:65 swl/views/account.py:145 swl/views/account.py:172
+#: swl/views/account.py:70 swl/views/account.py:142 swl/views/account.py:164
 msgid "No such user"
 msgstr "Diesen Benutzer gibt es nicht"
 
-#: swl/views/account.py:68
+#: swl/views/account.py:73
 msgid "Passwords do not match"
 msgstr "Die Passwörter stimmen nicht überein"
 
-#: swl/views/account.py:72
+#: swl/views/account.py:77
 msgid "New password should be at least 8 characters long"
 msgstr "Das neue Passwort muss mindestens 8 Zeichen haben"
 
-#: swl/views/account.py:76
+#: swl/views/account.py:81
 msgid "Password changed"
 msgstr "Passwort geändert"
 
-#: swl/views/account.py:109
-msgid "Unauthorized; only admin-users can create users"
-msgstr "Nicht berechtigt; nur Administratoren können Benutzer anlegen"
-
 #: swl/views/account.py:115
 msgid "Username invalid; at least 3 characters: letters, digits, - and _"
-msgstr "Ungültiger Benutzername; mindestens 3 Zeichen: Buchstaben, Ziffern, - und _"
+msgstr ""
+"Ungültiger Benutzername; mindestens 3 Zeichen: Buchstaben, Ziffern, - und"
+" _"
 
 #: swl/views/account.py:122
 msgid "A password should be at least 8 characters long"
@@ -342,23 +340,15 @@ msgstr "Benutzername ist bereits vergeben"
 msgid "User '%(username)s' added"
 msgstr "Benutzer '%(username)s' hinzugefügt"
 
-#: swl/views/account.py:140
-msgid "Unauthorized; only admin-users can delete users"
-msgstr "Nicht berechtigt; nur Administratoren können Benutzer löschen"
-
-#: swl/views/account.py:149
+#: swl/views/account.py:146
 msgid "Deleting own user not allowed"
 msgstr "Sie können Ihren eigenen Benutzer nicht löschen"
 
-#: swl/views/account.py:163
-msgid "Unauthorized; only admin-users can set admin on users"
-msgstr "Nicht berechtigt; nur Administratoren können Administratorrechte vergeben"
-
-#: swl/views/account.py:174
+#: swl/views/account.py:166
 msgid "Cannot change admin status of own user"
 msgstr "Sie können Ihren eigenen Administratorstatus nicht ändern"
 
-#: swl/views/account.py:197
+#: swl/views/account.py:189
 msgid "Invalid login credentials"
 msgstr "Benutzername oder Passwort falsch"
 

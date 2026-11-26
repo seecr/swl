@@ -37,6 +37,11 @@ def local_url(url, default="/"):
     return url
 
 
+async def is_admin(request, **kwargs):
+    """For is_authorized: only an administrator (403 for anyone else)."""
+    return bool(getattr(request.user, "admin", False))
+
+
 async def show_account(request, swl, **kwargs):
     return swl.success().open_modal(
         data=swl.template("swl/account.j2").render(user=request.user.data)
@@ -104,11 +109,6 @@ async def user_create(request, userbase, swl, **kwargs):
         password = form.get("password", "")
         admin = form.get("admin", None) is not None
 
-        if not request.user.is_authenticated or not request.user.admin:
-            return swl.fail().message(
-                _("Unauthorized; only admin-users can create users")
-            )
-
         if len(username) < 3 or not valid_username_re.match(username.lower()):
             return swl.fail().message(
                 _(
@@ -136,9 +136,6 @@ async def user_create(request, userbase, swl, **kwargs):
 
 
 async def user_delete(request, swl, userbase, **kwargs):
-    if not request.user.is_authenticated or not request.user.admin:
-        return swl.fail().message(_("Unauthorized; only admin-users can delete users"))
-
     async with request.form() as form:
         username = form.get("username", "").strip()
         if not userbase.exists(username=username):
@@ -158,11 +155,6 @@ async def user_delete(request, swl, userbase, **kwargs):
 
 
 async def user_set_admin(request, swl, userbase, **kwargs):
-    if not request.user.admin:
-        return swl.fail().message(
-            _("Unauthorized; only admin-users can set admin on users")
-        )
-
     async with request.form() as form:
         username = form.get("username", "").strip()
         admin = form.get("admin") is not None
@@ -207,8 +199,9 @@ __actions__ = [
     change_password,
     users_show,
     users_list,
-    user_create,
-    user_delete,
-    user_set_admin,
+    # only for administrators; the screens show these only to them
+    dict(method=user_create, is_authorized=is_admin),
+    dict(method=user_delete, is_authorized=is_admin),
+    dict(method=user_set_admin, is_authorized=is_admin),
     dict(method=login, authenticated=False),
 ]
