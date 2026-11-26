@@ -106,17 +106,23 @@ def test_deprecated_seecr_footer(caplog):
     assert "deprecated: swl/footer.j2 footer()" in caplog.text
 
 
-def test_base_without_preconnect():
-    """A stand-in for SWL in an app's own tests may not have preconnect (new in 5.10)."""
+def test_base_with_a_stand_in_from_swl_5_9():
+    """A stand-in for SWL in an app's own tests may not have preconnect and SWL_VERSION
+    (new in 5.10); base.j2 then uses the global VERSION, as before."""
 
     class StandIn(SWL):
         @property
         def preconnect(self):
             raise AttributeError("preconnect")
 
+        @property
+        def SWL_VERSION(self):
+            raise AttributeError("SWL_VERSION")
+
     swl = StandIn(config=Config({}))
-    html = swl.template("swl/base.j2").render(title="t", body_class="")
+    html = swl.template("swl/base.j2").render(title="t", body_class="", VERSION="9.9")
     assert "<title>" in html and "preconnect" not in html
+    assert "/static/swl/swl.css?version=9.9" in html
 
 
 def test_password_managers_ignore():

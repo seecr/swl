@@ -33,7 +33,7 @@
               crossorigin="anonymous"{% endif %}>
 {% endfor %}
 
-        <link rel="stylesheet" href="/static/swl/swl.css?version={{ SWL.SWL_VERSION }}">
+        <link rel="stylesheet" href="/static/swl/swl.css?version={{ SWL.SWL_VERSION|default(VERSION) }}">
         {# SWL's texts for swl.js, in the language of the page (lang.js) #}
         <script type="application/json" id="swl-lang">{{ SWL.js_messages|tojson }}</script>
         {# SWL's icons for swl.js (swl/icons.py, "ui.icons") #}

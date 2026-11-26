@@ -68,7 +68,8 @@ them.
 - `swl/base.j2` and the layouts needed a template global `VERSION` from the application (and
   put the application's version on `swl.css?version=`); they use SWL's own version now. An
   application can drop `add_template_globals(VERSION=swl.SWL_VERSION)` unless its own
-  templates use it.
+  templates use it. A stand-in for `SWL` in an application's tests without `SWL_VERSION` or
+  `preconnect` (both new) still works: `base.j2` then uses `VERSION` and no preconnect.
 - Live updates: `Dispatcher.signal_change` sent a change to one page after the other, without
   a timeout, so one stalled connection held up every other page and the action that
   signalled. Now it sends to all pages at once; a page that does not take the change within
