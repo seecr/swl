@@ -206,7 +206,13 @@ class SuccessResponse(_SWLResponse):
         if size not in ["sm", "lg", "xl"]:
             size = "lg"
         self.hydrate_modal(data, rehydrate=rehydrate, call=call)
-        self._events["swl-modal-open"] = {"size": size, "scrollable": scrollable}
+        self._events["swl-modal-open"] = {
+            "size": size,
+            "scrollable": scrollable,
+            # deprecated, gone in SWL 6: the calls are in swl-modal-call (swl.js ignores
+            # these; only for apps and tests that read them here)
+            "calls": self._event("swl-modal-call", {"calls": []})["calls"],
+        }
         return self
 
     def open_contextmenu(self, data, location):

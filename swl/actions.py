@@ -20,6 +20,8 @@ from starlette.exceptions import HTTPException
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse, RedirectResponse
 
+from .utils import deprecated
+
 logger = logging.getLogger(__name__)
 
 
@@ -98,6 +100,11 @@ class Actions:
         if (action := self.get(key)) is None:
             raise HTTPException(404)
         logger.debug(f"handle {self._path}/{key[:8]}.. {action['func'].__name__}")
+        if request.method == "GET":
+            deprecated(
+                f"GET of action {action['func'].__name__!r}: actions are POSTed"
+                " (SWL 6 answers a GET with 405)"
+            )
 
         user = request.user if "user" in request.scope else None
         if not await action["is_allowed"](user, request, **self._extra_kwargs):

@@ -64,13 +64,15 @@ def test_base_page_needs_no_version_global():
     html = swl.template("swl/base.j2").render(title="t", body_class="")
     assert f"/static/swl/swl.css?version={swl.SWL_VERSION}" in html
     assert '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' in html
-    assert html.lstrip().startswith("<!DOCTYPE html>\n<html lang=\"en\"")
-    assert "xhtml" not in html and "h-100" not in html
+    assert html.lstrip().startswith("<!DOCTYPE html>\n<html ")
+    assert ' lang="en" ' in html and "h-100" not in html
+    # deprecated, gone in SWL 6: for apps and tests that look for the XHTML attributes
+    assert '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en"' in html
 
 
 def test_footer():
     swl = SWL(config=Config({}))
-    footer = swl.template("swl/footer.j2").module.footer
+    footer = swl.template("swl/footer.j2").module.swl_footer
 
     html = str(footer(2026, "My App", "1.2.0"))
     assert 'class="swl-footer"' in html
@@ -90,6 +92,31 @@ def test_footer():
     assert 'class="swl-footer dark"' in html
     assert '&copy; 2024-2026 <a href="https://example.org">Me &amp; Co</a></span>' in html
     assert "<span>My App</span>" in html
+
+
+def test_deprecated_seecr_footer(caplog):
+    swl = SWL(config=Config({}))
+    swl.add_template_globals(VERSION="1.2.0")
+    footer = swl.template("swl/footer.j2").module.footer
+    with pytest.warns(DeprecationWarning, match="use swl_footer"):
+        html = str(footer(2026, "My App", "ignored"))
+    assert 'class="footer mt-auto bg-seecr fw-lighter px-2"' in html
+    assert '<a href="https://seecr.nl" target="_blank">seecr</a>' in html
+    assert "<span>My App 1.2.0</span>" in html
+    assert "deprecated: swl/footer.j2 footer()" in caplog.text
+
+
+def test_base_without_preconnect():
+    """A stand-in for SWL in an app's own tests may not have preconnect (new in 5.10)."""
+
+    class StandIn(SWL):
+        @property
+        def preconnect(self):
+            raise AttributeError("preconnect")
+
+    swl = StandIn(config=Config({}))
+    html = swl.template("swl/base.j2").render(title="t", body_class="")
+    assert "<title>" in html and "preconnect" not in html
 
 
 def test_password_managers_ignore():

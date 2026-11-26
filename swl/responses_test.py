@@ -176,7 +176,10 @@ def test_open_modal():
     r = SuccessResponse().open_modal(data="blah")
     assert render(r) == (
         200,
-        {"swl-modal-open": {"size": "lg", "scrollable": True}},
+        {
+            "swl-modal-call": {"calls": []},
+            "swl-modal-open": {"size": "lg", "scrollable": True, "calls": []},
+        },
         {MODAL_CONTENT: "blah"},
         {},
     )
@@ -184,10 +187,11 @@ def test_open_modal():
     r = SuccessResponse().open_modal(
         data="blah", call="method", size="xl", scrollable=False
     )
-    # the calls go as for hydrate_modal: swl.js runs them once the modal is visible
+    # the calls go as for hydrate_modal: swl.js runs them once the modal is visible;
+    # also in swl-modal-open (deprecated, gone in SWL 6), which swl.js ignores
     assert render(r)[1] == {
         "swl-modal-call": {"calls": ["method"]},
-        "swl-modal-open": {"size": "xl", "scrollable": False},
+        "swl-modal-open": {"size": "xl", "scrollable": False, "calls": ["method"]},
     }
 
     r = SuccessResponse().open_modal(
@@ -195,7 +199,11 @@ def test_open_modal():
     )
     assert render(r)[1] == {
         "swl-modal-call": {"calls": ["method1", "method2"]},
-        "swl-modal-open": {"size": "lg", "scrollable": True},
+        "swl-modal-open": {
+            "size": "lg",
+            "scrollable": True,
+            "calls": ["method1", "method2"],
+        },
     }
 
     r = SuccessResponse().open_modal(data="blah", rehydrate=dict(action="/a"))
@@ -364,7 +372,11 @@ def test_one_toast_modal_and_contextmenu_the_last_wins():
     r = SuccessResponse().open_modal("a", size="sm", call="f").open_modal("b", call="g")
     events, partials = render(r)[1:3]
     assert partials == {MODAL_CONTENT: "b"}
-    assert events["swl-modal-open"] == {"size": "lg", "scrollable": True}
+    assert events["swl-modal-open"] == {
+        "size": "lg",
+        "scrollable": True,
+        "calls": ["f", "g"],
+    }
     assert events["swl-modal-call"] == {"calls": ["f", "g"]}
 
     r = SuccessResponse().open_contextmenu("a", {"x": 1, "y": 2})

@@ -12,8 +12,9 @@
 ## end license #}
 
 {%- if lang is not defined -%}{% set lang=SWL.lang %}{%- endif -%}
+{#- xmlns and xml:lang: deprecated, gone in SWL 6; only for apps and tests that look for them #}
 <!DOCTYPE html>
-<html lang="{{lang}}" data-swl-framework="{{ SWL.framework }}">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{{lang}}" lang="{{lang}}" data-swl-framework="{{ SWL.framework }}">
     <head>
 {% block head %}
         <meta charset="utf-8">
@@ -21,7 +22,7 @@
         {# SWL shows errors in a dialog (swl.js), so error responses are never swapped into the page #}
         <meta name="htmx-config" content='{"noSwap": [204, 304, "4xx", "5xx"]}'>
 
-{% for origin in SWL.preconnect %}
+{% for origin in SWL.preconnect|default([]) %}
         <link rel="preconnect" href="{{ origin }}" crossorigin>
 {% endfor %}
 {% for stylesheet in SWL.styles %}

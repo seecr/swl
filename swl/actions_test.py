@@ -269,7 +269,10 @@ def test_register_same_function_with_other_settings(write_module):
         actions.register_method(mod_c.show, authenticated=False)
 
 
-async def test_actions_only_post(environment):
+async def test_get_of_an_action_is_deprecated(environment, caplog):
     client, swl, userbase = environment
     assert client.post(swl.register("show_account")).status_code == 200
-    assert client.get(swl.register("show_account")).status_code == 405
+    assert "deprecated" not in caplog.text
+    with pytest.warns(DeprecationWarning, match="GET of action 'show_account'"):
+        assert client.get(swl.register("show_account")).status_code == 200
+    assert "deprecated: GET of action 'show_account'" in caplog.text

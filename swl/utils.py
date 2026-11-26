@@ -12,8 +12,23 @@
 ## end license ##
 
 import importlib
+import logging
 import os
+import warnings
 from urllib.parse import urlencode
+
+logger = logging.getLogger("swl")
+_deprecations_logged = set()
+
+
+def deprecated(message):
+    """Something an app uses that goes away in SWL 6: a DeprecationWarning (seen in
+    tests) and, once per message, a warning in the log (seen in production)."""
+    warnings.warn(message, DeprecationWarning, stacklevel=3)
+    if message not in _deprecations_logged:
+        _deprecations_logged.add(message)
+        logger.warning(f"deprecated: {message}")
+    return ""
 
 
 def url(location, **params):

@@ -61,8 +61,10 @@ longer exists is not logged in. Make the session key with `swl.session.SessionSe
 (random, kept in a file only its owner can read). After logging in, `next` (posted with the
 login form) is followed only when it is a path on the same site.
 
-Actions only answer `POST`: a `GET` can come from a link or an image on another site, and the
-browser sends the session cookie with it. Two actions cannot have the same function name
+Actions are called with `POST` (`hx-post`): a `GET` can come from a link or an image on another
+site, and the browser sends the session cookie with it. A `GET` still works in SWL 5 but is
+deprecated (a `deprecated: GET of action ...` warning in the log); SWL 6 answers it with
+`405`. Two actions cannot have the same function name
 (their url is made from it): registering the second one raises a `ValueError`.
 
 ### The `SWL` object
@@ -466,7 +468,7 @@ Load SWL itself in `body_extra`:
 | `swl/placeholder.j2` | the `placeholder` macro | |
 | `swl/inputs.j2` | macros `text_input`, `password_input`, `number_input`, `date_input`, `textarea_input`, `color_input`: a label above the control (`swl-field`) with `SWL.ui` classes, for every framework. `mandatory=True` makes it required, `optional=True` adds "(optional)" to the label, `hint` a help text below it, `id` a fixed id. See [Form fields](#form-fields) | |
 | `swl/info.j2` | the `info(text, label=None)` macro: a small (i) button that shows `text` in a balloon. See [Help balloons](#help-balloons) | |
-| `swl/footer.j2` | the `footer(year, name, version=None, owner=None, owner_url=None, class_="")` macro: copyright left, name and version right (`swl-footer`) | |
+| `swl/footer.j2` | the `swl_footer(year, name, version=None, owner=None, owner_url=None, class_="")` macro: copyright left, name and version right (`swl-footer`); `footer(year, name, version)` is the deprecated Seecr footer | |
 | `swl/card.j2`, `swl/alert.j2`, `swl/breadcrumbs.j2` | small Bootstrap pieces (older; need Bootstrap's CSS) | |
 
 ### Form fields

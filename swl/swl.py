@@ -32,6 +32,7 @@ from swl.menu import Menu
 from swl.resources import WebResources
 from swl.responses import FailResponse, SuccessResponse
 from swl.routes_endpoint import make_routes_route
+from swl.utils import deprecated
 
 from ._version import __version__
 
@@ -83,6 +84,7 @@ class SWL:
 
         self._templates.env.globals["SWL"] = self
         self._templates.env.globals["register"] = self._actions.register
+        self._templates.env.globals["swl_deprecated"] = deprecated
 
         self.routes_route = make_routes_route(self._config.get("routes.allowlist"))
 
@@ -168,12 +170,13 @@ class SWL:
 
     @property
     def action_route(self):
-        """POST only: a GET can come from a link or an image on another site, and the
-        browser sends the session cookie along (SameSite=lax)."""
+        """Actions are POSTed: a GET can come from a link or an image on another site,
+        and the browser sends the session cookie along (SameSite=lax). A GET still works
+        but is deprecated (a warning in the log); SWL 6 answers it with 405."""
         return Route(
             self._actions.actions_path,
             endpoint=self._actions.handle,
-            methods=["POST"],
+            methods=["GET", "POST"],
         )
 
     def register_modules(self, *args):

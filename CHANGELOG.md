@@ -2,21 +2,34 @@
 
 ## Unreleased
 
+### Deprecated
+
+Each of these still works in 5.10 and goes away in SWL 6. The ones in Python or templates
+give a `DeprecationWarning` (shown by pytest) and, once per process, a warning
+`deprecated: ...` in the log (logger `swl`), so the log tells which applications still use
+them.
+
+- Calling an action with `GET` (`hx-get`, a plain link): use `POST` (`hx-post`). A `GET`
+  can come from a link or an image on another site, with the session cookie, so SWL 6
+  answers it with `405 Method Not Allowed`. The warning names the action.
+- `footer(year, name, version)` from `swl/footer.j2`, the Seecr footer with Bootstrap
+  classes (unchanged; it shows the global `VERSION`, not `version`). Use the neutral
+  `swl_footer(year, name, version=None, owner=None, owner_url=None, class_="")` with the
+  new `swl-footer` style; for the Seecr look: `swl_footer(year, name, VERSION,
+  owner="seecr", owner_url="https://seecr.nl", class_="bg-seecr")`.
+- `calls` in the event `swl-modal-open` (swl.js ignores it): the calls are in
+  `swl-modal-call`. Only a test that reads `events["swl-modal-open"]["calls"]` needs to
+  change, to `events["swl-modal-call"]["calls"]`. No warning.
+- `xmlns` and `xml:lang` on `<html>` in `swl/base.j2` (left over from XHTML), for tests
+  that look for the whole old `<html ...>` line. No warning.
+
 ### Changed
 
-- `swl/footer.j2` is neutral: `footer(year, name, version=None, owner=None, owner_url=None,
-  class_="")` with the new `swl-footer` style, instead of a Seecr footer with Bootstrap
-  classes. `version` is used now (it was ignored: the footer showed `VERSION`). For the old
-  look: `footer(year, name, VERSION, owner="seecr", owner_url="https://seecr.nl",
-  class_="bg-seecr")`.
 - pytest, pytest-asyncio, pytest-xdist, seecr-testtools and httpx2 are no longer installed
   with SWL: they are the extra `test`, for tests that use `swl.test_utils`. An application
   puts `swl[test]` in its test dependencies. `setuptools-scm` is only needed to build SWL.
   For working on SWL: `pip install -e ".[dev]"` (tests, flake8 and isort);
   `requirements-dev.txt` is gone.
-- Actions only answer `POST` (was `GET` and `POST`): a `GET` can come from a link or an image
-  on another site, with the session cookie. An application that calls an action with `GET`
-  (`hx-get`, a plain link) gets `405 Method Not Allowed`; use `hx-post`.
 - Registering two actions with the same function name raises a `ValueError`; until now the
   last one silently replaced the first (they share a url).
 - `SessionAuthBackend` gives administrators the scope `"role:admin"`, so
@@ -26,9 +39,8 @@
 - Adding a user (`user_create`) needs a password of at least 8 characters, as changing one
   does, and a username of letters, digits, `-` and `_` (the form says so too).
 - `open_modal(call=...)` sends its calls as `hydrate_modal(call=...)` does, in the event
-  `swl-modal-call`, no longer in `swl-modal-open` (its `calls` is gone). Nothing changes in
-  the browser; a test that looked at `events["swl-modal-open"]["calls"]` looks at
-  `events["swl-modal-call"]["calls"]`.
+  `swl-modal-call`; swl.js no longer reads the `calls` of `swl-modal-open`. Nothing changes in
+  the browser.
 - `swl.rehydrate()` (javascript) also takes the element itself, and `form_data(values)` is
   exported from `swl.js`; `websocket.js` and `tree.js` use them instead of their own copies.
 - The colour field's javascript is in `color.js` (was in `swl.js`), loaded by `swl-run.js`.
@@ -40,7 +52,7 @@
   "not allowed" message) instead of a message of their own. The screens only show these to
   administrators.
 - `swl/base.j2` is HTML5 (`<!DOCTYPE html>`, was XHTML 1.0 Strict, which browsers rendered
-  the same way) and without the obsolete `shrink-to-fit=no` and `Content-Language`.
+  the same way; `<html>` keeps `xmlns` and `xml:lang` for now, see Deprecated) and without the obsolete `shrink-to-fit=no` and `Content-Language`.
   `<html>` no longer has Bootstrap's `class="h-100"`; swl.css gives `html` the same
   `height: 100%`, now for every framework. The example looks the same in all four.
 - Registering the same action function again with other settings (`authenticated`,

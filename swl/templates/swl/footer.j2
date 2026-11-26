@@ -12,11 +12,28 @@
 ## end license #}
 
 {#
+ # footer(year, name, version): SWL 5's Seecr footer (Bootstrap classes, bg-seecr, a link to
+ # seecr.nl, VERSION from the page). Deprecated, gone in SWL 6: use swl_footer.
+ #}
+{% macro footer(year, name, version) %}{{ swl_deprecated("swl/footer.j2 footer(): use swl_footer() (SWL 6 removes footer())") }}
+<footer class="footer mt-auto bg-seecr fw-lighter px-2">
+    <div class="d-flex flex-row justify-content-between">
+        <div class="d-flex flex-row gap-1">
+            <span>Copyright &copy; {{ year }}</span>
+            <span class="seecr-orange">|</span>
+            <a href="https://seecr.nl" target="_blank">seecr</a>
+        </div>
+        <span>{{ name }} {{ VERSION }}</span>
+    </div>
+</footer>
+{% endmacro %}
+
+{#
  # A footer: copyright on the left, the app's name and version on the right (swl-footer,
  # swl.css; at the bottom of the page when the page is a column of full height).
  #
- #   {% from "swl/footer.j2" import footer %}
- #   {{ footer(2026, "My App", VERSION, owner="My Company", owner_url="https://example.org") }}
+ #   {% from "swl/footer.j2" import swl_footer %}
+ #   {{ swl_footer(2026, "My App", VERSION, owner="My Company", owner_url="https://example.org") }}
  #
  #   year      - the year (or years: "2024-2026") of the copyright
  #   name      - the app's name
@@ -24,7 +41,7 @@
  #   owner     - who has the copyright (optional); owner_url makes it a link
  #   class_    - extra classes, e.g. for colours of your own
  #}
-{% macro footer(year, name, version=None, owner=None, owner_url=None, class_="") %}
+{% macro swl_footer(year, name, version=None, owner=None, owner_url=None, class_="") %}
 <footer class="swl-footer{{ ' ' ~ class_ if class_ }}">
     <span>&copy; {{ year }}
     {%- if owner %} {% if owner_url %}<a href="{{ owner_url }}">{{ owner }}</a>{% else %}{{ owner }}{% endif %}{% endif -%}
