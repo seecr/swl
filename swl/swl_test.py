@@ -223,3 +223,27 @@ def test_icons_stylesheet_left_out():
 def test_icons_unknown_name():
     with pytest.raises(ValueError, match="Unknown icon names"):
         SWL(config=Config({"ui": {"icons": {"clsoe": "x"}}}))
+
+
+def test_urls_cdn(tmp_path):
+    # an application's own resources on its CDN, and its templates using SWL.cdn_url
+    conf_path = tmp_path / "resources.json"
+    conf_path.write_text(
+        json.dumps({"scripts": [{"src": "{BASE_URL}/lib/htmx-4.0.2/htmx.min.js"}]})
+    )
+    swl = SWL(
+        config=Config(
+            {
+                "urls": {"cdn": "https://cdn.example.org"},
+                "paths": {"resources": conf_path},
+            }
+        )
+    )
+    assert swl.cdn_url == "https://cdn.example.org"
+    assert swl.scripts[0]["src"] == "https://cdn.example.org/lib/htmx-4.0.2/htmx.min.js"
+    assert swl.preconnect == ["https://cdn.example.org"]
+    html = swl._templates.env.from_string(
+        '<link rel="icon" href="{{ SWL.cdn_url }}/favicon.svg">'
+    ).render()
+    assert html == '<link rel="icon" href="https://cdn.example.org/favicon.svg">'
+    assert SWL(config=Config({})).cdn_url == "https://cdn.jsdelivr.net"

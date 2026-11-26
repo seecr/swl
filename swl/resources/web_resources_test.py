@@ -227,3 +227,34 @@ def test_entries_are_checked_and_copied(tmp_path):
     path.write_text(json.dumps({"scripts": [{"src": "a.js", "icons": True}]}))
     with pytest.raises(ValueError, match="Invalid key icons in script"):
         WebResources(path)
+
+
+def test_base_url(tmp_path):
+    # as applications use it: their own resource file on their own CDN
+    path = tmp_path / "web-resources.json"
+    path.write_text(
+        json.dumps(
+            {
+                "styles": [
+                    {"href": "{BASE_URL}/lib/bootstrap-5.3.9/css/bootstrap.min.css"}
+                ],
+                "scripts": [{"src": "{BASE_URL}/lib/htmx-4.0.2/htmx.min.js"}],
+            }
+        )
+    )
+    for res in [
+        WebResources(path, "https://cdn.example.org"),  # positional, as before
+        WebResources(path, base_url="https://cdn.example.org"),
+    ]:
+        assert res.styles[0]["href"] == (
+            "https://cdn.example.org/lib/bootstrap-5.3.9/css/bootstrap.min.css"
+        )
+        assert res.scripts[0]["src"] == (
+            "https://cdn.example.org/lib/htmx-4.0.2/htmx.min.js"
+        )
+        assert res.origins == ["https://cdn.example.org"]
+
+    extra = tmp_path / "extra.json"
+    extra.write_text(json.dumps({"scripts": [{"src": "{BASE_URL}/lib/x.js"}]}))
+    res = WebResources(path, "https://cdn.example.org", extra=extra)
+    assert res.scripts[-1]["src"] == "https://cdn.example.org/lib/x.js"

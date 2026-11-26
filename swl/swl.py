@@ -86,6 +86,12 @@ class SWL:
 
         self.routes_route = make_routes_route(self._config.get("routes.allowlist"))
 
+    @property
+    def cdn_url(self):
+        """"urls.cdn": what {BASE_URL} in the web resources stands for; also for an
+        application's own templates (e.g. a favicon on its CDN)."""
+        return self._config.get("urls.cdn", "https://cdn.jsdelivr.net")
+
     def _current_framework(self):
         return requested_framework() or self._framework
 
@@ -95,6 +101,7 @@ class SWL:
         if fw.name not in self._web_resources_cache:
             self._web_resources_cache[fw.name] = WebResources(
                 self._config.get("paths.resources") or fw.resources,
+                self.cdn_url,
                 extra=self._config.get("paths.extra_resources") or (),
                 icons_stylesheet=self._icons_stylesheet,
             )

@@ -557,7 +557,9 @@ The choice does two things:
 - **The web resources** that `base.j2` loads (`swl/resources/*-web-resources.json`). To load
   something else (your own mirror, other versions), point `paths.resources` at your own JSON file
   with `styles` and `scripts` (it must include htmx); the framework's classes still apply.
-  `base.j2` adds a `preconnect` for every other site they come from (`SWL.preconnect`).
+  A url may start with `{BASE_URL}`, which becomes `urls.cdn` (your own mirror, e.g.
+  cdn.seecr.nl). `base.j2` adds a `preconnect` for every other site they come from
+  (`SWL.preconnect`).
   To load a library *on top of* the framework's resources (e.g. jstree, see [Trees](#trees)),
   list its JSON file(s) in `paths.extra_resources`. Besides `href` (styles) or `src` (scripts)
   and `integrity`, an entry may have `package` (the npm name and version, e.g.
@@ -924,6 +926,7 @@ request: `format_date(d, "medium")`, `format_time`, `format_datetime(dt, tzinfo=
 | `ui.icons_stylesheet` | Bootstrap Icons | a style (`href`, `integrity`) that replaces the Bootstrap Icons stylesheet, or `false` for none |
 | `paths.resources` | the framework's | your own JSON file with `styles` and `scripts` for `base.j2` (must include htmx) |
 | `paths.extra_resources` | none | a JSON file (or a list of them) with more `styles` and `scripts`, loaded after the framework's (or `paths.resources`); e.g. for [Trees](#trees) |
+| `urls.cdn` | `https://cdn.jsdelivr.net` | what `{BASE_URL}` in resource urls stands for (e.g. `"{BASE_URL}/lib/htmx-4.0.2/htmx.min.js"` in your own `paths.resources` file); `SWL.cdn_url` in templates |
 | `response.toast.delay` | `500` | toast duration in ms |
 | `response.toast.background` | none | toast background color |
 | `response.saved.delay` | `2500` | how long "Saved" shows (`saved()`), in ms |

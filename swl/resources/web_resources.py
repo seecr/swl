@@ -72,9 +72,12 @@ class WebResources:
 
     The style with "icons": true is the icon font (Bootstrap Icons in SWL's own files).
     icons_stylesheet replaces it: a style ({"href": ..., "integrity": ...}), or False to
-    leave it out; None keeps it (swl/icons.py)."""
+    leave it out; None keeps it (swl/icons.py).
 
-    def __init__(self, path=None, extra=(), icons_stylesheet=None):
+    base_url replaces {BASE_URL} in the urls, e.g. an application's own resource file with
+    "{BASE_URL}/lib/htmx-4.0.2/htmx.min.js" and "urls.cdn": "https://cdn.seecr.nl"."""
+
+    def __init__(self, path=None, base_url=None, extra=(), icons_stylesheet=None):
         confs = [_load(path or web_resources)]
         if isinstance(extra, (str, pathlib.PurePath)):
             extra = [extra]
@@ -87,11 +90,16 @@ class WebResources:
         ]
         if icons_stylesheet is not None:
             styles = _replace_icons(styles, icons_stylesheet)
-        self._styles = styles
+        self._styles = [
+            {**style, "href": style["href"].format(BASE_URL=base_url)} for style in styles
+        ]
         self._scripts = [
-            _checked(script, "src", "script", OPTIONAL_KEYS)
-            for conf in confs
-            for script in conf.get("scripts", [])
+            {**script, "src": script["src"].format(BASE_URL=base_url)}
+            for script in (
+                _checked(script, "src", "script", OPTIONAL_KEYS)
+                for conf in confs
+                for script in conf.get("scripts", [])
+            )
         ]
 
     @property

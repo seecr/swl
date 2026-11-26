@@ -45,14 +45,9 @@
   `height: 100%`, now for every framework. The example looks the same in all four.
 - Registering the same action function again with other settings (`authenticated`,
   `is_authorized`) raises a `ValueError`; it replaced the first registration silently.
-
-### Removed
-
-- The setting `urls.cdn` and `{BASE_URL}` in resource files: no file used it, so it did
-  nothing but set the `preconnect`. `base.j2` now preconnects to the sites the styles and
-  scripts actually come from (`SWL.preconnect`). `WebResources` lost its `base_url`
-  argument. For another CDN or a mirror (e.g. cdn.seecr.nl, which has other paths), use
-  `paths.resources` with a JSON file of your own.
+- `base.j2` preconnects to the sites the styles and scripts actually come from
+  (`SWL.preconnect`), instead of always to `urls.cdn`. `urls.cdn`, `{BASE_URL}` in resource
+  files and `SWL.cdn_url` work as before.
 
 ### Fixed
 
