@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 5.11.0 (2026-11-30)
+
+> Menu items in the layouts can carry a badge: a count or a short text after the label,
+> which an action can renew with `hydrate`, so the menu shows at a glance what waits.
 
 ### Added
 
