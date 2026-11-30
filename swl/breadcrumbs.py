@@ -11,6 +11,8 @@
 #
 ## end license ##
 
+from .utils import deprecated
+
 
 class Crumb:
     @classmethod
@@ -34,7 +36,10 @@ class Crumb:
 
 
 class Breadcrumbs:
+    """Deprecated, gone in SWL 6 (with swl/breadcrumbs.j2)."""
+
     def __init__(self, breadcrumbs):
+        deprecated("swl.breadcrumbs.Breadcrumbs: gone in SWL 6")
         self._crumbs = [Crumb.from_dict(crumb) for crumb in (breadcrumbs or [])]
 
     def add(self, label, action, arguments=None):

@@ -336,7 +336,10 @@ QUnit.module("swl on htmx", (hooks) => {
         assert.ok(modal_hidden(), "closed");
     });
 
-    QUnit.test("open_modal with an application's Bootstrap modal markup", async (assert) => {
+    QUnit.test("open_modal with an application's Bootstrap modal markup (deprecated)", async (assert) => {
+        const warnings = [];
+        const original_warn = console.warn;
+        console.warn = (message) => warnings.push(message);
         fixture(BOOTSTRAP_MODAL + `
             <form>
                 <input type="hidden" name="size" value="xl">
@@ -349,6 +352,9 @@ QUnit.module("swl on htmx", (hooks) => {
         $("#btn-close").click();
         await waitFor(bs_modal_hidden, "modal hidden");
         assert.equal(document.querySelectorAll(".modal-backdrop").length, 0);
+        console.warn = original_warn;
+        assert.equal(warnings.length, 1);  // once per page
+        assert.ok(warnings[0].includes("deprecated"));
     });
 
     QUnit.test("hydrate_modal(call=...) calls the function when the modal is open", async (assert) => {

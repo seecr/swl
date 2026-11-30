@@ -129,7 +129,7 @@ were called**.
 | `call(function, **kwargs)` | `window[function](kwargs)` |
 | `trigger(event, **detail)` | dispatch your own browser event with `event.detail = detail`; it bubbles up to `document` |
 | `reset_form()` | reset the form of the element that made the request |
-| `session_store(key, value)` | `sessionStorage[key] = JSON.stringify(value)` |
+| `session_store(key, value)` | `sessionStorage[key] = JSON.stringify(value)`; deprecated, gone in SWL 6 |
 | `set_url(url, **params)` | replace the address bar url (no page load) |
 | `redirect(url)` | load `url` as a new page |
 | `swl.fail().message(text)` | show `text` in the error dialog; nothing else happens |
@@ -469,7 +469,7 @@ Load SWL itself in `body_extra`:
 | `swl/inputs.j2` | macros `text_input`, `password_input`, `number_input`, `date_input`, `textarea_input`, `color_input`: a label above the control (`swl-field`) with `SWL.ui` classes, for every framework. `mandatory=True` makes it required, `optional=True` adds "(optional)" to the label, `hint` a help text below it, `id` a fixed id. See [Form fields](#form-fields) | |
 | `swl/info.j2` | the `info(text, label=None)` macro: a small (i) button that shows `text` in a balloon. See [Help balloons](#help-balloons) | |
 | `swl/footer.j2` | the `swl_footer(year, name, version=None, owner=None, owner_url=None, class_="")` macro: copyright left, name and version right (`swl-footer`); `footer(year, name, version)` is the deprecated Seecr footer | |
-| `swl/card.j2`, `swl/alert.j2`, `swl/breadcrumbs.j2` | small Bootstrap pieces (older; need Bootstrap's CSS) | |
+| `swl/card.j2`, `swl/alert.j2`, `swl/breadcrumbs.j2` | small Bootstrap pieces (older; need Bootstrap's CSS); `breadcrumbs.j2` (with `swl.breadcrumbs`) is deprecated, gone in SWL 6 | |
 
 ### Form fields
 

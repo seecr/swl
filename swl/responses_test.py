@@ -161,8 +161,10 @@ def test_events_keep_their_order():
     ]
 
 
-def test_session_store():
-    r = SuccessResponse().session_store("key1", "value1").session_store("key2", {"a": 2})
+def test_session_store_is_deprecated():
+    with pytest.warns(DeprecationWarning, match="session_store"):
+        r = SuccessResponse().session_store("key1", "value1")
+        r.session_store("key2", {"a": 2})
     assert render(r)[1] == {
         "swl-session-store": {"values": {"key1": "value1", "key2": {"a": 2}}}
     }

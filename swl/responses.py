@@ -31,6 +31,7 @@ from markupsafe import escape
 from seecr_stdlib.config import Config
 from starlette.responses import Response
 
+from .utils import deprecated
 from .utils import url as make_url
 
 __all__ = [
@@ -188,6 +189,8 @@ class SuccessResponse(_SWLResponse):
         return self
 
     def session_store(self, key, value):
+        """Deprecated, gone in SWL 6: recipes live on the element (hx-post + hx-vals)."""
+        deprecated("session_store(): gone in SWL 6")
         self._event("swl-session-store", {"values": {}})["values"][key] = value
         return self
 

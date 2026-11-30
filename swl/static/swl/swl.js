@@ -182,7 +182,13 @@ function _modal_is_open(modal) {
     return _is_native(modal) ? modal.open : modal.classList.contains("show");
 }
 
+let _bootstrap_modal_warned = false;
+
 function _bootstrap_modal(modal) {
+    if (!_bootstrap_modal_warned) {
+        _bootstrap_modal_warned = true;
+        console.warn('SWL: a Bootstrap modal as "swl-modal" is deprecated and gone in SWL 6; include swl/modal.j2 (a <dialog>)');
+    }
     return bootstrap.Modal.getOrCreateInstance(modal, {keyboard: false, backdrop: "static"});
 }
 

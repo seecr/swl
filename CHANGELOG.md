@@ -22,6 +22,11 @@ them.
   change, to `events["swl-modal-call"]["calls"]`. No warning.
 - `xmlns` and `xml:lang` on `<html>` in `swl/base.j2` (left over from XHTML), for tests
   that look for the whole old `<html ...>` line. No warning.
+- `session_store(key, value)` and its event `swl-session-store`: recipes live on the element
+  (`hx-post` + `hx-vals`).
+- `swl.breadcrumbs.Breadcrumbs` and `swl/breadcrumbs.j2` (Bootstrap only).
+- A Bootstrap modal (a `div.modal`) as `swl-modal` instead of `swl/modal.j2` (a `<dialog>`).
+  swl.js still opens it, with a warning in the browser console (once per page).
 
 ### Changed
 
