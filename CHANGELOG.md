@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 5.10.0 (2026-11-30)
+
+> A maintenance release from a full review: safer by default (the session key only readable
+> by its owner, actions are POSTed, login and password checks without hints to an attacker,
+> no redirects to other sites), live updates no longer wait for a stalled page, and test tools
+> are an extra. Nothing breaks: what goes away in SWL 6 still works and says so in the log.
 
 ### Deprecated
 
