@@ -17,8 +17,13 @@
  # icons come from SWL.icons (swl/icons.py: menu, manage, user, start).
  #}
 
+{# An item's badge (MenuItem.badge), after its label; with badge_id an action can replace it #}
+{% macro menu_badge(item, request) -%}
+{% if item.badge is not none %}<span class="swl-layout-badge"{% if item.badge_id %} id="{{ item.badge_id }}"{% endif %}>{{ item.badge(request) or "" }}</span>{% endif %}
+{%- endmacro %}
+
 {% macro menu_link(item, request, class_="swl-layout-link") -%}
-{% set content %}{% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i>{% endif %}<span>{{ _(item.label) }}</span>{% endset %}
+{% set content %}{% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i>{% endif %}<span>{{ _(item.label) }}</span>{{ menu_badge(item, request) }}{% endset %}
 {% if item.url is not none -%}
 <a href="{{ item.url }}" class="{{ class_ }}"{% if item.current(request) %} aria-current="page"{% endif %}>{{ content }}</a>
 {%- else -%}

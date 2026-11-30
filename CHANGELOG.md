@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A badge on a menu item of the layouts: `MenuItem(..., badge=lambda request: ...,
+  badge_id="...")` shows what `badge` gives (text, or `Markup`, e.g. a count) after the
+  label; with `badge_id` an action replaces it (`swl.success().hydrate(badge_id, html)`).
+  An empty badge takes no space.
+
 ## 5.10.0 (2026-11-30)
 
 > A maintenance release from a full review: safer by default (the session key only readable

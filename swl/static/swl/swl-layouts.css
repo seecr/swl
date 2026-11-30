@@ -68,6 +68,17 @@ body.swl-layout {
     color: inherit;
 }
 
+/* an item's badge (MenuItem.badge): after its label, at the right in the sidebar */
+.swl-layout-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.swl-layout-badge:empty { display: none; }
+
+.swl-layout-sidebar .swl-layout-side .swl-layout-badge { margin-left: auto; }
+
 .swl-layout-brand {
     display: inline-flex;
     align-items: center;

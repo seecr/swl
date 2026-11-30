@@ -705,6 +705,10 @@ swl.set_menu(
   `"role:admin"`); `check=lambda request: request.user.admin` only when the
   check is true. A group without items is not shown.
 - Labels are translated with `_()` when the page is rendered; mark them with `N_`.
+- `badge=lambda request: ...` shows something after the label, e.g. a count: text, or
+  `Markup` for HTML; `None` or `""` shows nothing. With `badge_id="tasks-count"` the badge's
+  element has that id, so an action can renew it: `swl.success().hydrate("tasks-count",
+  html)`.
 
 **Colours**: the bars use `--swl-layout-bar-bg` and `--swl-layout-bar-fg`, the page
 `--swl-layout-content-bg`; set them in your own CSS. The layouts follow the light and dark

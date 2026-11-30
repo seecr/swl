@@ -89,3 +89,10 @@ def test_for_request():
 def test_an_empty_menu():
     menu = Menu().for_request(request())
     assert menu == ("", [], [], "Manage", [])
+
+
+def test_a_badge():
+    item = MenuItem("Tasks", url="/tasks")
+    assert item.badge is None and item.badge_id is None
+    item = MenuItem("Tasks", url="/tasks", badge=lambda r: "3", badge_id="tasks-count")
+    assert item.badge(request()) == "3" and item.badge_id == "tasks-count"

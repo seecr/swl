@@ -39,7 +39,11 @@ class MenuItem:
     scope: shown only when the request has this scope (request.auth.scopes, as the
     authentication backend sets them); check: shown only when check(request) is true.
     icon: the classes of its icon, e.g. "bi bi-people" (Bootstrap Icons, or your own
-    set)."""
+    set).
+
+    badge: badge(request) gives what is shown after the label (text, or Markup for HTML,
+    e.g. a count; None or "" shows nothing); badge_id: the id of its element, so an
+    action can replace it: swl.success().hydrate(badge_id, html)."""
 
     label: str
     url: str = None
@@ -47,6 +51,8 @@ class MenuItem:
     icon: str = None
     scope: str = None
     check: Callable = None
+    badge: Callable = None
+    badge_id: str = None
 
     def __post_init__(self):
         if (self.url is None) == (self.action is None):
