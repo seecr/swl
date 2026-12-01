@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- SWL depends on `starlette` instead of `starlette[full]`, plus the parts of `full` it
+  uses: `jinja2` (templates), `itsdangerous` (sessions) and `python-multipart` (forms).
+  `httpx` and `opentelemetry-api` are no longer installed with SWL; an application that
+  uses them depends on them itself. (`pyyaml` still comes with `uvicorn[standard]`.)
+  `starlette.testclient` uses `httpx2`, from the extra `test`.
+
 ## 5.11.0 (2026-11-30)
 
 > Menu items in the layouts can carry a badge: a count or a short text after the label,
