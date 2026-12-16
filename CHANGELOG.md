@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.13.0 (unreleased)
+## 5.13.0 (2026-12-16)
 
 > A session that expired no longer leaves a page that looks fine but refuses everything: the
 > page goes to the login by itself, and asks first when you have something open or filled in.
