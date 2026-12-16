@@ -291,7 +291,14 @@ JS_MESSAGES = {
     "info": N_("Info"),
     "error_server": N_("The server could not process the request"),
     "error_network": N_("The server could not be reached"),
-    "error_forbidden": N_("You are not allowed to do this, or your session has expired"),
+    "error_forbidden": N_("You are not allowed to do this"),
+    "session_expired": N_("Session expired"),
+    "session_expired_message": N_(
+        "You are no longer logged in. What is not saved yet is lost when you log in"
+        " again."
+    ),
+    "log_in_again": N_("Log in again"),
+    "cancel": N_("Cancel"),
     "error_not_found": N_("The requested action does not exist"),
     "error_too_large": N_("This is too large to send (a file, perhaps)"),
     "error_invalid_response": N_("The server sent an unexpected response"),

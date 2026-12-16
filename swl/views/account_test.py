@@ -33,7 +33,7 @@ async def test_user_create(environment):
         swl.register("user_create"),
         data={"username": "jane", "password": "secret123"},
     )
-    assert response.status_code == 403
+    assert response.status_code == 401
 
     # Regular user logged in
     userbase.create("john", "secret123")
@@ -105,7 +105,7 @@ async def test_user_delete(environment):
 
     # No user
     response = client.post(swl.register("user_delete"), data={"username": "Jane"})
-    assert response.status_code == 403
+    assert response.status_code == 401
 
     # Regular user logged in
     userbase.create("john", "secret123")

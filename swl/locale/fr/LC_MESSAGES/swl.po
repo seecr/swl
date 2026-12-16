@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: swl VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 15:18+0100\n"
+"POT-Creation-Date: 2026-12-16 21:00+0100\n"
 "PO-Revision-Date: 2026-11-01 18:16+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -51,30 +51,50 @@ msgid "The server could not be reached"
 msgstr "Le serveur est injoignable"
 
 #: swl/i18n.py:294
-msgid "You are not allowed to do this, or your session has expired"
-msgstr "Vous n'avez pas les droits nécessaires, ou votre session a expiré"
+msgid "You are not allowed to do this"
+msgstr "Vous n'avez pas les droits nécessaires"
 
 #: swl/i18n.py:295
+msgid "Session expired"
+msgstr "Session expirée"
+
+#: swl/i18n.py:297
+msgid ""
+"You are no longer logged in. What is not saved yet is lost when you log "
+"in again."
+msgstr ""
+"Vous n'êtes plus connecté. Ce qui n'est pas encore enregistré sera perdu "
+"si vous vous reconnectez."
+
+#: swl/i18n.py:300
+msgid "Log in again"
+msgstr "Se reconnecter"
+
+#: swl/i18n.py:301
+msgid "Cancel"
+msgstr "Annuler"
+
+#: swl/i18n.py:302
 msgid "The requested action does not exist"
 msgstr "L'action demandée n'existe pas"
 
-#: swl/i18n.py:296
+#: swl/i18n.py:303
 msgid "This is too large to send (a file, perhaps)"
 msgstr "C'est trop volumineux pour être envoyé (un fichier, peut-être)"
 
-#: swl/i18n.py:297
+#: swl/i18n.py:304
 msgid "The server sent an unexpected response"
 msgstr "Le serveur a envoyé une réponse inattendue"
 
-#: swl/i18n.py:298
+#: swl/i18n.py:305
 msgid "Unknown function"
 msgstr "Fonction inconnue"
 
-#: swl/i18n.py:299
+#: swl/i18n.py:306
 msgid "Error in function"
 msgstr "Erreur dans la fonction"
 
-#: swl/i18n.py:300
+#: swl/i18n.py:307
 msgid "Saved"
 msgstr "Enregistré"
 

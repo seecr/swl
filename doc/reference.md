@@ -76,7 +76,7 @@ deprecated (a `deprecated: GET of action ...` warning in the log); SWL 6 answers
 | `register_action_kwargs(**kwargs)` | keyword arguments passed to every action (`swl` is always passed) |
 | `action_route` | the Starlette route for all actions |
 | `register(name)` | url of the action with that function name; raises if it does not exist |
-| `endpoint(fn, authenticated=True, is_authorized=None, redirect=None, paths=None)` | wrap a page function: same arguments as an action, with a login check. `redirect`: where to send users who are not allowed (the requested path is kept in `session["next"]`); without it they get 403. `paths`: see [Listing the routes](#listing-the-routes) |
+| `endpoint(fn, authenticated=True, is_authorized=None, redirect=None, paths=None)` | wrap a page function: same arguments as an action, with a login check. `redirect`: where to send users who are not allowed (the requested path, with its query, is kept in `session["next"]`); without it they get 403. `paths`: see [Listing the routes](#listing-the-routes) |
 | `success()`, `fail()` | start a response, see [Responses](#responses) |
 | `template(name)` | a Jinja template, to `.render(...)` into a string |
 | `template_response(request, name, context)` | a full page response |
@@ -105,7 +105,8 @@ __actions__ = [
 - It is called as `fn(request, swl=..., **registered_kwargs)`. Always accept `**kwargs`, so adding
   a registered keyword later does not break existing actions.
 - `is_authorized` is `async def check(request, **kwargs) -> bool`, called only for logged-in users.
-- Not allowed: HTTP 403 (shown as an error in the browser). Unknown action: HTTP 404.
+- Not logged in (any more): HTTP 401, see [When the session expires](#when-the-session-expires).
+  Logged in but not allowed: HTTP 403 (shown as an error in the browser). Unknown action: HTTP 404.
 - Its url is `/action/<md5 of the function name>`. Function names must be unique over all
   registered modules. In templates and Python use `register("task_save")`, never the url itself.
 - An action may also return any Starlette response, but only SWL responses do the things below.
@@ -295,6 +296,17 @@ at most 30 s). Changes signalled while it was down do not reach the page, so aft
 it reloads every placeholder with `on_changed`. A connection that dies without closing (a phone
 that slept, another network) is noticed by a ping without an answer within 5 s; when the page
 becomes visible again or the browser comes back online it pings at once.
+
+## When the session expires
+
+An action that needs a login answers HTTP 401 when nobody is logged in (any more). The browser
+then loads the page again, so a page with `redirect="/login"` goes to the login and, with
+`session["next"]`, back to where it was. With single sign-on that usually passes unnoticed,
+e.g. when a laptop wakes up and the live updates reload the placeholders.
+
+It does not load the page by itself when that would lose something: with a dialog or the modal
+open, or a field that was changed, SWL says "Session expired" and offers "Log in again". It
+also asks when it loaded the page for this less than a minute ago.
 
 ## Deep links
 
@@ -1013,8 +1025,11 @@ Route("/{slug}", swl.endpoint(project_page, authenticated=False, paths=project_p
   Then call `htmx.process(element)`.
 - Did a request go out (network tab)? If it did, see the next questions.
 
-**An error dialog says the action is not allowed (403).** Not logged in, the session expired, or
-`is_authorized` returned false. Register open actions with `authenticated=False`.
+**An error dialog says the action is not allowed (403).** `is_authorized` returned false.
+
+**The page loads again, or says "Session expired" (401).** Nobody is logged in, see
+[When the session expires](#when-the-session-expires). Register open actions with
+`authenticated=False`.
 
 **My fields are not posted.**
 - Placeholders, links and other non-form elements only send `hx-vals` and `hx-include`, see

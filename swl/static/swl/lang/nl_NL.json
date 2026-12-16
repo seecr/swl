@@ -7,7 +7,11 @@
     "info": "Informatie",
     "error_server": "De server kon het verzoek niet verwerken",
     "error_network": "De server is niet bereikbaar",
-    "error_forbidden": "U heeft hiervoor geen rechten, of uw sessie is verlopen",
+    "error_forbidden": "U heeft hiervoor geen rechten",
+    "session_expired": "Sessie verlopen",
+    "session_expired_message": "U bent niet meer ingelogd. Wat nog niet is opgeslagen, gaat verloren als u opnieuw inlogt.",
+    "log_in_again": "Opnieuw inloggen",
+    "cancel": "Annuleren",
     "error_not_found": "De gevraagde actie bestaat niet",
     "error_too_large": "Dit is te groot om te versturen (een bestand misschien)",
     "error_invalid_response": "De server gaf een onverwacht antwoord",
@@ -15,4 +19,3 @@
     "error_function_failed": "Fout in functie",
     "saved": "Opgeslagen"
 }
-

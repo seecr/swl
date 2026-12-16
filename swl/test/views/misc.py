@@ -14,6 +14,7 @@
 import asyncio
 import itertools
 
+from starlette.exceptions import HTTPException
 from starlette.responses import HTMLResponse, Response
 
 from swl.responses import FailResponse, SuccessResponse
@@ -37,6 +38,11 @@ async def swl_error(request, **kwargs):
 
 
 async def swl_forbidden(request, **kwargs):
+    raise HTTPException(403)
+
+
+async def swl_login_required(request, **kwargs):
+    """authenticated=True, and nobody is logged in here: 401."""
     return SuccessResponse()
 
 
@@ -119,7 +125,8 @@ __actions__ = [
     dict(authenticated=False, method=swl_echo),
     dict(authenticated=False, method=swl_html),
     dict(authenticated=False, method=swl_error),
-    dict(authenticated=True, method=swl_forbidden),
+    dict(authenticated=False, method=swl_forbidden),
+    dict(authenticated=True, method=swl_login_required),
     dict(authenticated=False, method=swl_fail),
     dict(authenticated=False, method=swl_too_large),
     dict(authenticated=False, method=swl_calls),

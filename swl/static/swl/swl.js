@@ -162,6 +162,7 @@ const ui = {
     }),
     error: (message) => _show_dialog("error", "swl-icon-danger", _get("error"), message, {".swl-btn-ok": () => {}}, () => {}),
     info: (message) => _show_dialog("info", "swl-icon-info", _get("info"), message, {".swl-btn-ok": () => {}}, () => {}),
+    reload_page: () => window.location.reload(),
 };
 
 /* ---------------------------------------------------------------- modal */
@@ -541,9 +542,88 @@ _on("htmx:before:response", (e) => {
     }
 });
 
+/*
+ * Nobody is logged in any more (401), e.g. the session expired while the laptop slept. Loading
+ * the page again goes to the login, which may come back at once (single sign-on), so that
+ * happens by itself. But not when it would lose something: with a dialog open or something
+ * filled in, a dialog asks. It also asks when the page was loaded for this a moment ago:
+ * logging in did not help, so do not keep loading.
+ */
+const RELOADED_KEY = "swl-session-reloaded";
+const RELOAD_INTERVAL = 60000;
+let _leaving = false;  // the page is about to be loaded again: no more error dialogs
+let _login_declined = false;
+
+function _is_changed(field) {
+    if (!field.checkVisibility()) {
+        return false;  // e.g. what is left in a modal that was closed
+    }
+    if (field instanceof HTMLSelectElement) {
+        let options = [...field.options];
+        if (!field.multiple && !options.some((option) => option.defaultSelected)) {
+            return field.selectedIndex > 0;
+        }
+        return options.some((option) => option.selected !== option.defaultSelected);
+    }
+    if (["checkbox", "radio"].includes(field.type)) {
+        return field.checked !== field.defaultChecked;
+    }
+    return field.value !== field.defaultValue;
+}
+
+function _has_unsaved() {
+    return document.querySelector("dialog[open], .modal.show") !== null
+        || document.activeElement?.isContentEditable === true
+        || [...document.querySelectorAll("input, select, textarea")].some(_is_changed);
+}
+
+function _reload_for_login() {
+    _leaving = true;
+    window.sessionStorage.setItem(RELOADED_KEY, Date.now());
+    ui.reload_page();
+    setTimeout(() => { _leaving = false; }, 10000);  // still here: e.g. the page's beforeunload stopped it
+}
+
+window.addEventListener("pageshow", () => { _leaving = false; });  // back, from the browser's cache
+
+function _ask_login() {
+    let dialog = _show_dialog("info", "swl-icon-info", _get("session_expired"), _get("session_expired_message"), {
+        ".swl-btn-decline": () => { _login_declined = true; },
+        ".swl-btn-confirm": _reload_for_login,
+    }, () => { _login_declined = true; });
+    for (let [selector, key] of [[".swl-btn-decline", "cancel"], [".swl-btn-confirm", "log_in_again"]]) {
+        let label = dialog?.querySelector(selector + " [data-swl-lang-key]");
+        if (label) {
+            label.textContent = _get(key);  // the next dialog puts its own text back
+        }
+    }
+}
+
+/* background: a request nobody asked for (a live update); not asked again after a Cancel. */
+async function session_expired(background = false) {
+    if (_leaving) {
+        return;
+    }
+    let reloaded = Number(window.sessionStorage.getItem(RELOADED_KEY));
+    if (!_has_unsaved() && Date.now() - reloaded > RELOAD_INTERVAL) {
+        // wait for the other requests: their answers also set the session cookie, which
+        // holds the page to come back to after the login
+        _leaving = true;
+        await _settled();
+        if (!_has_unsaved()) {
+            _reload_for_login();
+            return;
+        }
+        _leaving = false;
+    }
+    if (!(background && _login_declined)) {
+        _ask_login();
+    }
+}
+
 function _message_for_status(status) {
     let message;
-    if (status === 401 || status === 403) {
+    if (status === 403) {
         message = _get("error_forbidden");
     } else if (status === 404) {
         message = _get("error_not_found");
@@ -560,13 +640,19 @@ _on("htmx:response:error", (e) => {
     if ((ctx.hx?.trigger || "").includes("swl-error")) {
         return;  // a FailResponse; its message is shown by the swl-error handler
     }
-    ui.error(_message_for_status(ctx.response.status));
+    if (ctx.response.status === 401) {
+        session_expired([REFRESH_EVENT, "load"].includes(ctx.sourceEvent?.type));
+        return;
+    }
+    if (!_leaving) {
+        ui.error(_message_for_status(ctx.response.status));
+    }
 });
 
 _on("htmx:error", (e) => {
     let error = e.detail.error;
-    if (error?.name === "AbortError") {
-        return;  // replaced by a newer request (hx-sync) or cancelled
+    if (error?.name === "AbortError" || _leaving) {
+        return;  // replaced by a newer request (hx-sync) or cancelled, or the page is leaving
     }
     ui.error(error instanceof TypeError ? _get("error_network") : _get("error_server"));
 });
@@ -667,4 +753,4 @@ function form_data(values) {
     return body;
 }
 
-export { swl_action, kickstart, rehydrate, form_data, ui, place_info };
+export { swl_action, kickstart, rehydrate, form_data, ui, place_info, session_expired };

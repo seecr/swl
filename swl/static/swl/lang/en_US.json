@@ -7,7 +7,11 @@
     "info": "Info",
     "error_server": "The server could not process the request",
     "error_network": "The server could not be reached",
-    "error_forbidden": "You are not allowed to do this, or your session has expired",
+    "error_forbidden": "You are not allowed to do this",
+    "session_expired": "Session expired",
+    "session_expired_message": "You are no longer logged in. What is not saved yet is lost when you log in again.",
+    "log_in_again": "Log in again",
+    "cancel": "Cancel",
     "error_not_found": "The requested action does not exist",
     "error_too_large": "This is too large to send (a file, perhaps)",
     "error_invalid_response": "The server sent an unexpected response",
@@ -15,4 +19,3 @@
     "error_function_failed": "Error in function",
     "saved": "Saved"
 }
-

@@ -1,5 +1,25 @@
 # Changelog
 
+## 5.13.0 (unreleased)
+
+> A session that expired no longer leaves a page that looks fine but refuses everything: the
+> page goes to the login by itself, and asks first when you have something open or filled in.
+
+### Changed
+
+- An action that needs a login answers 401 instead of 403 when nobody is logged in; 403 now
+  only means: logged in, but not allowed. An application's tests that expect 403 for a user
+  who is not logged in need 401.
+- On a 401 the browser loads the page again, which goes to the login (and with single sign-on
+  usually straight back). With a dialog open or a changed field it asks first, so nothing is
+  lost. See "When the session expires" in the reference.
+- The message for a 403 no longer mentions an expired session.
+
+### Fixed
+
+- `session["next"]`, the page to return to after the login, keeps the query of the url, so a
+  deep link survives logging in.
+
 ## 5.12.0 (2026-12-16)
 
 > The colour field also takes a hexadecimal colour: type or paste `#1c7ed6` next to

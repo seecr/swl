@@ -35,7 +35,7 @@
  * about. Selecting a node from the server posts select_url as a click does, unless notify=false.
  */
 
-import { form_data, swl_action, ui } from "./swl.js";
+import { form_data, session_expired, swl_action, ui } from "./swl.js";
 
 function _jquery() {
     let $ = window.jQuery;
@@ -67,6 +67,10 @@ async function _load(url, values) {
     let response = await fetch(url, {method: "POST", body: form_data(values), headers: {Accept: "application/json"}});
     if (response.redirected) {
         window.location.href = response.url;  // e.g. to the login page after the session expired
+        return [];
+    }
+    if (response.status === 401) {
+        session_expired(true);
         return [];
     }
     if (!response.ok) {

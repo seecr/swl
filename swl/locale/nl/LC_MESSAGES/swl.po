@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: swl VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 15:18+0100\n"
+"POT-Creation-Date: 2026-12-16 21:00+0100\n"
 "PO-Revision-Date: 2026-11-01 18:16+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -51,30 +51,50 @@ msgid "The server could not be reached"
 msgstr "De server is niet bereikbaar"
 
 #: swl/i18n.py:294
-msgid "You are not allowed to do this, or your session has expired"
-msgstr "U heeft hiervoor geen rechten, of uw sessie is verlopen"
+msgid "You are not allowed to do this"
+msgstr "U heeft hiervoor geen rechten"
 
 #: swl/i18n.py:295
+msgid "Session expired"
+msgstr "Sessie verlopen"
+
+#: swl/i18n.py:297
+msgid ""
+"You are no longer logged in. What is not saved yet is lost when you log "
+"in again."
+msgstr ""
+"U bent niet meer ingelogd. Wat nog niet is opgeslagen, gaat verloren als "
+"u opnieuw inlogt."
+
+#: swl/i18n.py:300
+msgid "Log in again"
+msgstr "Opnieuw inloggen"
+
+#: swl/i18n.py:301
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: swl/i18n.py:302
 msgid "The requested action does not exist"
 msgstr "De gevraagde actie bestaat niet"
 
-#: swl/i18n.py:296
+#: swl/i18n.py:303
 msgid "This is too large to send (a file, perhaps)"
 msgstr "Dit is te groot om te versturen (een bestand misschien)"
 
-#: swl/i18n.py:297
+#: swl/i18n.py:304
 msgid "The server sent an unexpected response"
 msgstr "De server gaf een onverwacht antwoord"
 
-#: swl/i18n.py:298
+#: swl/i18n.py:305
 msgid "Unknown function"
 msgstr "Onbekende functie"
 
-#: swl/i18n.py:299
+#: swl/i18n.py:306
 msgid "Error in function"
 msgstr "Fout in functie"
 
-#: swl/i18n.py:300
+#: swl/i18n.py:307
 msgid "Saved"
 msgstr "Opgeslagen"
 

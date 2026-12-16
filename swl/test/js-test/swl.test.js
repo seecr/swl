@@ -16,7 +16,7 @@
  * swl-run.js is loaded by the test page, so all SWL event handlers are active.
  */
 
-import { swl_action, rehydrate, form_data } from "/static/swl/swl.js";
+import { swl_action, rehydrate, form_data, ui } from "/static/swl/swl.js";
 import { _get } from "/static/swl/lang.js";
 
 const DIALOG = `
@@ -290,6 +290,87 @@ QUnit.module("swl on htmx", (hooks) => {
             assert.ok(dialog_message().endsWith(expected), `${url}: "${dialog_message()}"`);
             assert.equal(text("#btn"), "Go", "nothing swapped");
         }
+    });
+
+    QUnit.module("session expired (401)", (hooks) => {
+        const RELOADED = "swl-session-reloaded";
+        const URL_401 = "/action/swl_login_required";
+        const LOGIN_DIALOG = `
+            <dialog class="swl-dialog">
+                <div class="swl-dialog-header"><h5><i></i><span></span></h5></div>
+                <div id="swl-dialog-msg"></div>
+                <button class="swl-btn-decline"><span data-swl-lang-key="no"></span></button>
+                <button class="swl-btn-confirm"><span data-swl-lang-key="yes"></span></button>
+                <button class="swl-btn-ok"></button>
+            </dialog>`;
+        let reloads;
+        let original_reload;
+
+        hooks.beforeEach(() => {
+            reloads = 0;
+            original_reload = ui.reload_page;
+            ui.reload_page = () => { reloads++; };
+            window.sessionStorage.removeItem(RELOADED);
+        });
+        hooks.afterEach(() => {
+            ui.reload_page = original_reload;
+            window.sessionStorage.removeItem(RELOADED);
+            window.dispatchEvent(new Event("pageshow"));  // as a page that was just shown
+        });
+
+        QUnit.test("the page is loaded again, once, without a dialog", async (assert) => {
+            fixture(LOGIN_DIALOG + `
+                <input name="a" value="unchanged"><select><option>1</option><option>2</option></select>
+                <div style="display: none"><input id="left_behind"></div>
+                <div id="p1" hx-post="${URL_401}" hx-trigger="swl-refresh"></div>
+                <div id="p2" hx-post="${URL_401}" hx-trigger="swl-refresh"></div>`);
+            $("#left_behind").value = "in a modal that was closed";
+            rehydrate("p1");
+            rehydrate("p2");
+            await waitFor(() => reloads > 0, "reload");
+            await sleep(200);
+            assert.equal(reloads, 1);
+            assert.notOk(dialog_shown());
+        });
+
+        QUnit.test("something filled in: asks, and reloads only when told to", async (assert) => {
+            fixture(LOGIN_DIALOG + `<textarea id="note"></textarea>
+                <div id="p1" hx-post="${URL_401}" hx-trigger="swl-refresh"></div>`);
+            $("#note").value = "typed";
+            await swl_action(URL_401, {});
+            await waitFor(dialog_shown, "dialog");
+            assert.equal(dialog_message(), _get("session_expired_message"));
+            assert.equal(text(".swl-btn-confirm"), _get("log_in_again"));
+            $(".swl-btn-decline").click();
+            assert.notOk(dialog_shown());
+
+            rehydrate("p1");
+            await sleep(300);
+            assert.notOk(dialog_shown(), "a live update does not ask again");
+            assert.equal(reloads, 0);
+            assert.equal($("#note").value, "typed");
+
+            await swl_action(URL_401, {});
+            await waitFor(dialog_shown, "dialog: the user did something");
+            $(".swl-btn-confirm").click();
+            assert.equal(reloads, 1);
+        });
+
+        QUnit.test("an open modal: asks", async (assert) => {
+            fixture(LOGIN_DIALOG + MODAL);
+            $("#swl-modal").showModal();
+            await swl_action(URL_401, {});
+            await waitFor(dialog_shown, "dialog");
+            assert.equal(reloads, 0);
+        });
+
+        QUnit.test("reloaded a moment ago: asks instead of reloading for ever", async (assert) => {
+            fixture(LOGIN_DIALOG);
+            window.sessionStorage.setItem(RELOADED, Date.now() - 5000);
+            await swl_action(URL_401, {});
+            await waitFor(dialog_shown, "dialog");
+            assert.equal(reloads, 0);
+        });
     });
 
     QUnit.test("call: functions get their kwargs; an unknown function does not stop the others", async (assert) => {

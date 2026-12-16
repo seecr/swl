@@ -108,9 +108,15 @@ class Actions:
 
         user = request.user if "user" in request.scope else None
         if not await action["is_allowed"](user, request, **self._extra_kwargs):
-            raise HTTPException(403)
+            # 401: nobody is logged in (any more), the page goes to the login (swl.js);
+            # 403: logged in, but not allowed
+            raise HTTPException(403 if is_logged_in(user) else 401)
 
         return await action["func"](request, **self._extra_kwargs)
+
+
+def is_logged_in(user):
+    return user is not None and user.is_authenticated
 
 
 def is_authorized_fn(authenticated, is_authorized):
@@ -123,7 +129,7 @@ def is_authorized_fn(authenticated, is_authorized):
     async def is_allowed(user, request, **kwargs):
         if not authenticated:
             return True
-        if user is None or not user.is_authenticated:
+        if not is_logged_in(user):
             return False
         if is_authorized is not None:
             return await is_authorized(request, **kwargs)
@@ -168,7 +174,8 @@ class ActionMethodWrap:
             if self._redirect is None:
                 response = PlainTextResponse("Forbidden", status_code=403)
             else:
-                request.session["next"] = request.url.path
+                query = request.url.query
+                request.session["next"] = request.url.path + (query and f"?{query}")
                 response = RedirectResponse(self._redirect, status_code=303)
             await response(scope, receive, send)
         else:

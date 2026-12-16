@@ -64,7 +64,7 @@ def test_page_requires_login(client):
     assert 'name="next" value="/"' in response.text
 
     response = client.post(action(client, "tasks_list"))
-    assert response.status_code == 403
+    assert response.status_code == 401
 
     response = client.post(
         action(client, "login"), data={"username": DEMO_USER, "password": "wrong"}

@@ -212,6 +212,9 @@ async def test_wrap_authenticated(environment):
     )
     client = TestClient(app)
 
+    client.get("/auth?qid=Task%3A1&tab=b", follow_redirects=False)
+    assert client.get("/login/here").text == "/auth?qid=Task%3A1&tab=b"
+
     response = client.get("/auth", follow_redirects=False)
     assert response.status_code == 303
     assert response.headers["location"] == "/login/here"

@@ -98,7 +98,7 @@ async def test_auth(tmp_path):
     assert response.text == "Authenticated: False"
 
     response = client.post(swl.actions.register("authenticated_method"))
-    assert response.status_code == 403
+    assert response.status_code == 401  # log in (again)
 
     response = client.post(swl.actions.register("unauthenticated_method"))
     assert response.status_code == 204  # empty SuccessResponse

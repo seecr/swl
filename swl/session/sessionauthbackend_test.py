@@ -76,7 +76,7 @@ async def test_deleted_user_is_logged_out(tmp_path):
     assert response.status_code == 200
     assert response.text == "logged in: False"
     response = client.post(swl.register("show_account"))
-    assert response.status_code == 403
+    assert response.status_code == 401
     login = client.post(
         "/login", data={"username": "admin", "password": "admin_password"}
     )

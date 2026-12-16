@@ -7,7 +7,11 @@
     "info": "Informatie",
     "error_server": "Le serveur n'a pas pu traiter la demande",
     "error_network": "Le serveur est injoignable",
-    "error_forbidden": "Vous n'êtes pas autorisé à faire cela, ou votre session a expiré",
+    "error_forbidden": "Vous n'avez pas les droits nécessaires",
+    "session_expired": "Session expirée",
+    "session_expired_message": "Vous n'êtes plus connecté. Ce qui n'est pas encore enregistré sera perdu si vous vous reconnectez.",
+    "log_in_again": "Se reconnecter",
+    "cancel": "Annuler",
     "error_not_found": "L'action demandée n'existe pas",
     "error_too_large": "C'est trop volumineux pour être envoyé (un fichier, peut-être)",
     "error_invalid_response": "Le serveur a envoyé une réponse inattendue",
@@ -15,4 +19,3 @@
     "error_function_failed": "Erreur dans la fonction",
     "saved": "Enregistré"
 }
-
