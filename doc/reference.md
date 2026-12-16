@@ -494,8 +494,8 @@ one. `mandatory=True` adds `required`, so the browser asks for the field before 
 
 `color_input` is a colour field that looks and works the same in every browser, unlike
 `<input type="color">`, whose picker differs per system and is hard to use on some. A button with
-the colour opens a panel: 16 colours, black and white to click, and below them red, green and
-blue (0-255) for a colour of one's own.
+the colour opens a panel: 16 colours, black and white to click, and below them a
+hexadecimal field and red, green and blue (0-255) for a colour of one's own.
 
 ```jinja
 {% from "swl/inputs.j2" import color_input %}
@@ -505,17 +505,19 @@ blue (0-255) for a colour of one's own.
 ```
 
 The form gets `#rrggbb` (lower case) from a hidden input, which gets `input` and `change` events
-when a colour is chosen, so `hx-trigger="change"` works as for other fields; the red/green/blue
-fields have no name and their own events do not reach the form. A `value` that is not `#rrggbb`
+when a colour is chosen, so `hx-trigger="change"` works as for other fields; the hexadecimal
+and red/green/blue fields have no name and their own events do not reach the form. The
+hexadecimal field takes `#1c7ed6`, `1c7ed6` and, when one leaves it, the short `#17d`.
+`show_value=False` leaves the `#rrggbb` out of the button, which then shows only the colour. A `value` that is not `#rrggbb`
 counts as no colour: the button then shows a struck-through square and the form gets an empty
 string. `clear=True` adds a "No colour" button to go back to none (the default for
 `optional=True` fields; `clear=False` leaves it out). `colors` takes `"#rrggbb"` or `("#rrggbb", name)` (the name is the tooltip and what a
 screen reader says; the default colours have translated names), 6 in a row; `custom=False`
-leaves out red/green/blue. In the panel the arrow keys move through the colours, Enter in
-red/green/blue closes it (without sending the form). From code: `swl.set_color(elem, "#rrggbb",
+leaves out the hexadecimal and red/green/blue fields. In the panel the arrow keys move through
+the colours, Enter in one of those fields closes it (without sending the form). From code: `swl.set_color(elem, "#rrggbb",
 notify)` (`elem` the field or anything in it; `notify=true` sends the events). The look:
 `.swl-color-button`, `.swl-color-panel`, `.swl-color-swatch` (`aria-pressed="true"` for the
-chosen one) and `.swl-color-custom`, with the `--swl-*` variables.
+chosen one), `.swl-color-custom` and `.swl-color-hex`, with the `--swl-*` variables.
 
 ### Help balloons
 

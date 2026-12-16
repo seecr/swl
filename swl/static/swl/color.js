@@ -14,11 +14,10 @@
 /*
  * The colour field (color_input in swl/inputs.j2): a hidden input with "#rrggbb", a button
  * that shows it and opens the panel (a popover, placed like the help balloon by swl.js), with
- * colours to click, perhaps "No colour", and red/green/blue fields for a colour of one's own.
- * Choosing sets the hidden input and sends it input and change events, as if one had typed in
- * it. The red/green/blue fields
- * have no name; their own events stay here, so a form that listens for changes only hears
- * the hidden input.
+ * colours to click, perhaps "No colour", and a hexadecimal and red/green/blue fields for a
+ * colour of one's own. Choosing sets the hidden input and sends it input and change events, as
+ * if one had typed in it. The hexadecimal and red/green/blue fields have no name; their own
+ * events stay here, so a form that listens for changes only hears the hidden input.
  */
 const COLOR_RE = /^#[0-9a-f]{6}$/;
 const COLOR_COLUMNS = 6;
@@ -31,7 +30,8 @@ function _color_parts(field) {
         panel: panel,
         swatches: [...panel.querySelectorAll(".swl-color-swatch")],
         clear: panel.querySelector(".swl-color-clear"),
-        channels: [...panel.querySelectorAll(".swl-color-custom input")],
+        hex: panel.querySelector(".swl-color-hex"),
+        channels: [...panel.querySelectorAll('.swl-color-custom input[type="number"]')],
     };
 }
 
@@ -39,9 +39,26 @@ function _hex(rgb) {
     return "#" + rgb.map((n) => n.toString(16).padStart(2, "0")).join("");
 }
 
-/* shows `value` everywhere in the field; the red/green/blue fields only when asked, so they
- * are not changed under the fingers of someone typing in them */
-function _show_color(field, value, channels_too) {
+/* what someone typed as a hexadecimal colour, as "#rrggbb", or null: the # may be left out, and
+ * with `short` "#rgb" counts too (not while typing: it is also the start of "#rrggbb") */
+function _parse_hex(text, short) {
+    let digits = text.trim().toLowerCase().replace(/^#/, "");
+    if (short && digits.length === 3) {
+        digits = digits.replace(/./g, "$&$&");
+    }
+    let value = "#" + digits;
+    return COLOR_RE.test(value) ? value : null;
+}
+
+/* the colour in the red/green/blue fields, or null, e.g. with an empty field or 300 */
+function _parse_channels(channels) {
+    let rgb = channels.map((c) => c.valueAsNumber);
+    return rgb.some((n) => !Number.isInteger(n) || n < 0 || n > 255) ? null : _hex(rgb);
+}
+
+/* shows `value` everywhere in the field, except where someone is `typing` (the hexadecimal
+ * field or one of red/green/blue), so nothing changes under their fingers */
+function _show_color(field, value, typing = null) {
     let parts = _color_parts(field);
     for (let sample of field.querySelectorAll(".swl-color-sample:not(.swl-color-clear *)")) {
         if (value) {
@@ -50,12 +67,18 @@ function _show_color(field, value, channels_too) {
             sample.removeAttribute("style");  // no colour: struck through (swl.css)
         }
     }
-    field.querySelector(".swl-color-value").textContent = value;
+    let text = field.querySelector(".swl-color-value");  // not there with show_value=False
+    if (text) {
+        text.textContent = value;
+    }
     for (let swatch of parts.swatches) {
         swatch.setAttribute("aria-pressed", swatch.dataset.swlColor === value ? "true" : "false");
     }
     parts.clear?.setAttribute("aria-pressed", value ? "false" : "true");
-    if (channels_too) {
+    if (parts.hex && parts.hex !== typing) {
+        parts.hex.value = value;
+    }
+    if (!parts.channels.includes(typing)) {
         parts.channels.forEach((channel, i) => {
             channel.value = value ? parseInt(value.slice(1 + 2 * i, 3 + 2 * i), 16) : "";
         });
@@ -75,7 +98,7 @@ function set_color(elem, value, notify = false) {
     let input = _color_parts(field).input;
     let changed = input.value !== value;
     input.value = value;
-    _show_color(field, value, true);
+    _show_color(field, value);
     if (notify && changed) {
         input.dispatchEvent(new Event("input", {bubbles: true}));
         input.dispatchEvent(new Event("change", {bubbles: true}));
@@ -101,19 +124,20 @@ document.addEventListener("click", (e) => {
     _close_color_panel(field);
 });
 
-/* opening: the red/green/blue fields show the current colour, the chosen one has the focus */
+/* opening: the hexadecimal and red/green/blue fields show the current colour, the chosen one has the focus */
 document.addEventListener("toggle", (e) => {
     if (!e.target.matches?.(".swl-color-panel") || e.newState !== "open") {
         return;
     }
     let field = e.target.closest(".swl-color");
     let parts = _color_parts(field);
-    _show_color(field, parts.input.value, true);
+    _show_color(field, parts.input.value);
     let chosen = [...parts.swatches, parts.clear].find((s) => s?.getAttribute("aria-pressed") === "true");
-    (chosen || parts.swatches[0] || parts.channels[0])?.focus();
+    (chosen || parts.swatches[0] || parts.hex || parts.channels[0])?.focus();
 }, true);
 
-/* red/green/blue: the colour follows the typing (input), change when one leaves a field */
+/* hexadecimal and red/green/blue: the colour follows the typing (input), change when one leaves
+ * a field; the hexadecimal field then shows the colour as "#rrggbb" again, whatever was typed */
 for (let type of ["input", "change"]) {
     document.addEventListener(type, (e) => {
         if (!e.target.matches?.(".swl-color-custom input")) {
@@ -122,15 +146,19 @@ for (let type of ["input", "change"]) {
         e.stopPropagation();
         let field = e.target.closest(".swl-color");
         let parts = _color_parts(field);
-        let rgb = parts.channels.map((c) => c.valueAsNumber);
-        if (rgb.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
-            return;  // not (yet) a colour, e.g. an empty field or 300
-        }
-        let value = _hex(rgb);
         let input = parts.input;
+        let is_hex = e.target === parts.hex;
+        let value = is_hex ? _parse_hex(e.target.value, type === "change")
+            : _parse_channels(parts.channels);
+        if (is_hex && type === "change") {
+            e.target.value = value ?? input.value;
+        }
+        if (value === null) {
+            return;  // not (yet) a colour
+        }
         if (input.value !== value) {
             input.value = value;
-            _show_color(field, value, false);
+            _show_color(field, value, e.target);
             input.dispatchEvent(new Event("input", {bubbles: true}));
         }
         if (type === "change") {
@@ -139,7 +167,7 @@ for (let type of ["input", "change"]) {
     }, true);  // capture: before a form's own listeners
 }
 
-/* Enter in red/green/blue closes the panel (and does not send the form); arrow keys move
+/* Enter in the hexadecimal or red/green/blue fields closes the panel (and does not send the form); arrow keys move
  * through the colours */
 document.addEventListener("keydown", (e) => {
     let field = e.target.closest?.(".swl-color-panel")?.closest(".swl-color");

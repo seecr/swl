@@ -169,6 +169,9 @@ def test_color_input():
     )
     assert html.count('type="number" class="form-control" min="0" max="255"') == 3
     assert "Custom colour" in html
+    assert (
+        '<input type="text" class="form-control swl-color-hex" value="#1c7ed6"' in html
+    )
     assert "swl-color-clear" not in html, "not optional: no 'No colour'"
 
 
@@ -187,6 +190,15 @@ def test_color_input_clear():
     assert "swl-color-clear" not in html
     _, html = render('{{ color_input("Colour", "color", clear=True) }}')
     assert "swl-color-clear" in html and "swl-optional" not in html
+
+
+def test_color_input_without_value_on_button():
+    _, html = render(
+        '{{ color_input("Colour", "color", value="#1c7ed6", show_value=False) }}'
+    )
+    assert "swl-color-value" not in html
+    assert 'class="swl-color-sample" style="background-color: #1c7ed6"' in html
+    assert '<input type="hidden" name="color" value="#1c7ed6">' in html
 
 
 def test_color_input_own_colors_no_custom():
@@ -228,3 +240,4 @@ def test_color_input_translated():
         swl.i18n.deactivate(token)
     assert 'title="Rood"' in html
     assert "Eigen kleur" in html
+    assert 'aria-label="Hexadecimaal"' in html

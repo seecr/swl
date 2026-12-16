@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `color_input`: a colour of one's own can also be given as hexadecimal (`#1c7ed6`, `1c7ed6`
+  or the short `#17d`), next to red/green/blue; each follows the other.
+- `color_input(..., show_value=False)`: the button shows only the colour, without its
+  `#rrggbb`. The default is unchanged.
+
 ## 5.11.1 (2026-12-01)
 
 ### Changed

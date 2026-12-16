@@ -86,14 +86,15 @@
 
 {#
  # A colour: a button with the colour opens a small panel with a fixed set of colours and,
- # below them, red, green and blue (0-255) for a colour of your own. It looks and works the
- # same in every browser, unlike <input type="color">. The value is "#rrggbb" (lower case),
+ # below them, a hexadecimal field (#rrggbb) and red, green and blue (0-255) for a colour of
+ # your own. It looks and works the same in every browser, unlike <input type="color">. The value is "#rrggbb" (lower case),
  # in a hidden input, which gets input and change events like any other field.
  #
  #   colors - the colours to choose from: "#rrggbb" or ("#rrggbb", "name") pairs; the
  #            default is 16 colours, black and white (6 in a row)
- #   custom - False: only the colours, no red/green/blue
+ #   custom - False: only the colours, no hexadecimal and red/green/blue fields
  #   clear  - a "No colour" button, to go back to no colour (""); default: when optional
+ #   show_value - False: the button shows only the colour, without its "#rrggbb"
  #   value  - "#rrggbb"; anything else counts as no colour (yet)
  #}
 {% macro _is_color(value) -%}
@@ -101,7 +102,7 @@
             and value[1:].lower().strip("0123456789abcdef") == "" %}1{% endif -%}
 {%- endmacro %}
 
-{% macro color_input(label, name, value="", colors=None, custom=True, clear=None, form=None, optional=False, id=None, hint="") %}
+{% macro color_input(label, name, value="", colors=None, custom=True, clear=None, form=None, optional=False, id=None, hint="", show_value=True) %}
     {% set _id = id or random_id(10) %}
     {% set _value = value.lower() if _is_color(value) else "" %}
     {# in the macro, not at the top: names in the language of this request #}
@@ -118,7 +119,9 @@
         <input type="hidden" name="{{ name }}" value="{{ _value }}"{% if form != None %} form="{{ form }}"{% endif %}>
         <button type="button" class="swl-color-button" id="{{ _id }}" popovertarget="{{ _id }}-colors" aria-haspopup="true"{% if hint %} aria-describedby="{{ _id }}-hint"{% endif %}>
             <span class="swl-color-sample"{% if _value %} style="background-color: {{ _value }}"{% endif %}></span>
+            {% if show_value %}
             <span class="swl-color-value">{{ _value }}</span>
+            {% endif %}
         </button>
         <div class="swl-color-panel" id="{{ _id }}-colors" popover>
             <div class="swl-color-swatches">
@@ -138,6 +141,7 @@
             {% if custom %}
             <div class="swl-color-custom">
                 <span class="swl-color-custom-label">{{ _("Custom colour") }}</span>
+                <input type="text" class="{{ SWL.ui.input }} swl-color-hex" value="{{ _value }}" placeholder="#rrggbb" autocomplete="off" spellcheck="false" aria-label="{{ _("Hexadecimal") }}">
                 {% for letter, channel in [("R", _("Red")), ("G", _("Green")), ("B", _("Blue"))] %}
                 <label>{{ letter }} <input type="number" class="{{ SWL.ui.input }}" min="0" max="255" step="1" inputmode="numeric" aria-label="{{ channel }}"></label>
                 {% endfor %}

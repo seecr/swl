@@ -380,7 +380,8 @@ dialog.swl-modal::backdrop, dialog.swl-dialog::backdrop { background: transparen
 .swl-optional { font-weight: normal; font-size: .875em; color: var(--swl-muted); white-space: nowrap; }
 .swl-hint { margin-top: .25rem; font-size: .875em; color: var(--swl-muted); }
 /* A colour (color_input, swl/inputs.j2): a button with the colour, a panel with colours to
-   choose from and red/green/blue for one's own; swl.js places the panel like the help balloon */
+   choose from and hexadecimal and red/green/blue for one's own; swl.js places the panel like
+   the help balloon */
 .swl-color-button {
     display: inline-flex;
     align-items: center;
@@ -395,6 +396,7 @@ dialog.swl-modal::backdrop, dialog.swl-dialog::backdrop { background: transparen
     cursor: pointer;
 }
 .swl-color-button:focus-visible { outline: 2px solid var(--swl-accent); outline-offset: 1px; }
+.swl-color-button:not(:has(.swl-color-value)) { padding-right: .35rem; }  /* show_value=False */
 .swl-color-value:empty { display: none; }
 .swl-color-value { font-family: var(--bs-font-monospace, ui-monospace, monospace); font-size: .875em; color: var(--swl-muted); }
 /* the colour; without one, a red line through it */
@@ -464,7 +466,8 @@ dialog.swl-modal::backdrop, dialog.swl-dialog::backdrop { background: transparen
     padding-top: .6rem;
     border-top: 1px solid var(--swl-border);
 }
-.swl-color-custom-label { flex: 1 0 100%; font-size: .875em; color: var(--swl-muted); }
+/* the label and the hexadecimal field fill the first row, red/green/blue come below */
+.swl-color-custom-label { flex: 1 1 calc(100% - 6.35rem); font-size: .875em; color: var(--swl-muted); }
 .swl-color-custom > label { display: inline-flex; align-items: center; gap: .25rem; margin: 0; font-size: .875em; }
 .swl-color-custom input {
     width: 3.5rem;
@@ -474,6 +477,7 @@ dialog.swl-modal::backdrop, dialog.swl-dialog::backdrop { background: transparen
     padding-right: .3rem;
     appearance: textfield;  /* no spinner: room for 3 digits; arrow up/down still count */
 }
+.swl-color-custom .swl-color-hex { flex: none; width: 6rem; font-family: var(--bs-font-monospace, ui-monospace, monospace); font-size: .875em; }
 .swl-color-custom input::-webkit-inner-spin-button,
 .swl-color-custom input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .swl-color-custom > .swl-color-sample { margin-left: auto; }

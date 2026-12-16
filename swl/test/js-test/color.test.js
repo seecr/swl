@@ -13,7 +13,7 @@
 
 /*
  * The colour field (color_input in swl/inputs.j2): a hidden input, a button that opens a
- * panel with colours and red/green/blue fields.
+ * panel with colours, a hexadecimal field and red/green/blue fields.
  */
 
 import { set_color } from "/static/swl/color.js";
@@ -48,6 +48,7 @@ function color_field(value = "#1c7ed6", clear = false) {
                   <span class="swl-color-sample"></span>No colour</button>` : ""}
                 <div class="swl-color-custom">
                   <span class="swl-color-custom-label">Custom colour</span>
+                  <input type="text" class="form-control swl-color-hex" value="${value}">
                   ${channel("R")}${channel("G")}${channel("B")}
                   <span class="swl-color-sample"></span>
                 </div>
@@ -64,13 +65,14 @@ function color_field(value = "#1c7ed6", clear = false) {
         form, heard,
         input: $("#f1 input[name=color]"),
         button: $("#c1"),
-        channels: [...document.querySelectorAll("#f1 .swl-color-custom input")],
+        hex: $("#f1 .swl-color-hex"),
+        channels: [...document.querySelectorAll("#f1 .swl-color-custom input[type=number]")],
     };
 }
 
-function type_in(channel, value) {
-    channel.value = value;
-    channel.dispatchEvent(new Event("input", {bubbles: true}));
+function type_in(elem, value) {
+    elem.value = value;
+    elem.dispatchEvent(new Event("input", {bubbles: true}));
 }
 
 QUnit.module("colour field", (hooks) => {
@@ -125,6 +127,68 @@ QUnit.module("colour field", (hooks) => {
         assert.equal($(".swl-color-custom .swl-color-sample").style.backgroundColor, "rgb(255, 0, 214)");
         assert.ok([...document.querySelectorAll(".swl-color-swatch")]
             .every((s) => s.getAttribute("aria-pressed") === "false"), "none of the colours");
+    });
+
+    QUnit.test("hexadecimal: the colour follows the typing, and red/green/blue with it", async (assert) => {
+        let {button, input, hex, channels, heard} = color_field();
+        button.click();
+        await nextFrame();
+        assert.equal(hex.value, "#1c7ed6");
+        type_in(hex, "#ff0");
+        assert.equal(input.value, "#1c7ed6", "perhaps the start of #ff00d6");
+        type_in(hex, "#FF00D6");
+        assert.equal(input.value, "#ff00d6");
+        assert.equal(hex.value, "#FF00D6", "not changed while typing");
+        assert.deepEqual(channels.map((c) => c.value), ["255", "0", "214"]);
+        assert.equal($(".swl-color-value").textContent, "#ff00d6");
+        hex.dispatchEvent(new Event("change", {bubbles: true}));
+        assert.equal(hex.value, "#ff00d6");
+        assert.deepEqual(heard, ["input color", "change color"]);
+        type_in(channels[0], "0");
+        assert.equal(hex.value, "#0000d6", "follows red/green/blue");
+    });
+
+    QUnit.test("hexadecimal: without #, short, or not a colour", (assert) => {
+        let {input, hex, heard} = color_field();
+        let leave = () => hex.dispatchEvent(new Event("change", {bubbles: true}));
+        type_in(hex, " e03131 ");
+        assert.equal(input.value, "#e03131");
+        type_in(hex, "#17D");
+        leave();
+        assert.equal(input.value, "#1177dd");
+        assert.equal(hex.value, "#1177dd");
+        heard.length = 0;
+        for (let wrong of ["red", "#12345g", "#1234567", ""]) {
+            type_in(hex, wrong);
+            leave();
+            assert.equal(input.value, "#1177dd", `"${wrong}" is not a colour`);
+            assert.equal(hex.value, "#1177dd", "shows the colour again");
+        }
+        assert.deepEqual(heard, []);
+    });
+
+    QUnit.test("Enter in the hexadecimal field closes the panel and does not send the form", async (assert) => {
+        let {button, input, form, hex} = color_field();
+        let sent = 0;
+        form.addEventListener("submit", (e) => { e.preventDefault(); sent++; });
+        button.click();
+        await nextFrame();
+        hex.value = "#abc";
+        hex.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true}));
+        await nextFrame();
+        assert.notOk(open(), "closed");
+        assert.equal(sent, 0);
+        assert.equal(input.value, "#aabbcc");
+    });
+
+    QUnit.test("a button without the value (show_value=False)", async (assert) => {
+        let {button, input} = color_field();
+        $(".swl-color-value").remove();
+        button.click();
+        await nextFrame();
+        $('[data-swl-color="#e03131"]').click();
+        assert.equal(input.value, "#e03131");
+        assert.equal($(".swl-color-button .swl-color-sample").style.backgroundColor, "rgb(224, 49, 49)");
     });
 
     QUnit.test("Enter in red/green/blue closes the panel and does not send the form", async (assert) => {
