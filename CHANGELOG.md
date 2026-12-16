@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 5.12.0 (2026-12-16)
+
+> The colour field also takes a hexadecimal colour: type or paste `#1c7ed6` next to
+> red/green/blue. And its button can show just the colour, without the code.
 
 ### Added
 
