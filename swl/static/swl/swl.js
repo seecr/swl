@@ -649,12 +649,37 @@ _on("htmx:response:error", (e) => {
     }
 });
 
+/*
+ * Leaving the page (a link, HX-Redirect) makes the browser cut off the requests that still run,
+ * e.g. a live update, which looks the same as a server that cannot be reached: a TypeError. So
+ * that message waits a moment; a page that is gone does not show it any more. "pagehide" does
+ * not tell in time: the requests can fail before our listener for it runs.
+ */
+const NETWORK_ERROR_DELAY = 500;
+let _network_error = null;
+
 _on("htmx:error", (e) => {
     let error = e.detail.error;
     if (error?.name === "AbortError" || _leaving) {
         return;  // replaced by a newer request (hx-sync) or cancelled, or the page is leaving
     }
-    ui.error(error instanceof TypeError ? _get("error_network") : _get("error_server"));
+    if (!(error instanceof TypeError)) {
+        ui.error(_get("error_server"));
+        return;
+    }
+    _network_error ??= setTimeout(() => {
+        _network_error = null;
+        if (!_leaving) {
+            ui.error(_get("error_network"));
+        }
+    }, NETWORK_ERROR_DELAY);
+});
+
+window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {  // back, from the browser's cache: what waited came from leaving
+        clearTimeout(_network_error);
+        _network_error = null;
+    }
 });
 
 /* Wait cursor while requests are running */

@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.13.1 (unreleased)
+
+### Fixed
+
+- "The server could not be reached" no longer flashes by when the page goes to another one
+  (e.g. `.redirect()`) while a live update still runs: the browser cuts that request off,
+  which looked like a lost connection. The message now waits half a second, so a page that
+  is gone does not show it.
+
 ## 5.13.0 (2026-12-16)
 
 > A session that expired no longer leaves a page that looks fine but refuses everything: the

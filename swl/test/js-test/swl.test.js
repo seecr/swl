@@ -292,6 +292,31 @@ QUnit.module("swl on htmx", (hooks) => {
         }
     });
 
+    QUnit.module("no connection", () => {
+        const failed_fetch = () => {
+            $("#qunit-fixture").dispatchEvent(new CustomEvent("htmx:error", {
+                bubbles: true, detail: {error: new TypeError("Failed to fetch")},
+            }));
+        };
+
+        QUnit.test("the dialog comes after a moment", async (assert) => {
+            fixture(DIALOG);
+            failed_fetch();
+            failed_fetch();
+            assert.notOk(dialog_shown(), "not yet: the page may be leaving");
+            await waitFor(dialog_shown, "dialog");
+            assert.ok(dialog_message().endsWith(_get("error_network")), dialog_message());
+        });
+
+        QUnit.test("back from the browser's cache: no dialog", async (assert) => {
+            fixture(DIALOG);
+            failed_fetch();
+            window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+            await sleep(700);
+            assert.notOk(dialog_shown());
+        });
+    });
+
     QUnit.module("session expired (401)", (hooks) => {
         const RELOADED = "swl-session-reloaded";
         const URL_401 = "/action/swl_login_required";
